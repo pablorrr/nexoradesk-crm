@@ -1,0 +1,50 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider and all of them will
+| be assigned to the "api" middleware group.
+|
+*/
+
+// API Version 1
+Route::prefix('v1')->group(function () {
+
+    // Auth routes
+    Route::post('/register', [App\Http\Controllers\Api\V1\AuthController::class, 'register']);
+    Route::post('/login', [App\Http\Controllers\Api\V1\AuthController::class, 'login']);
+    Route::post('/logout', [App\Http\Controllers\Api\V1\AuthController::class, 'logout'])
+        ->middleware('auth:sanctum');
+    Route::get('/user', [App\Http\Controllers\Api\V1\AuthController::class, 'user'])
+        ->middleware('auth:sanctum');
+
+    // Contacts routes
+    Route::apiResource('contacts', App\Http\Controllers\Api\V1\ContactController::class)
+        ->middleware('auth:sanctum');
+
+    // Companies routes
+    Route::apiResource('companies', App\Http\Controllers\Api\V1\CompanyController::class)
+        ->middleware('auth:sanctum');
+
+    // Deals routes
+    Route::apiResource('deals', App\Http\Controllers\Api\V1\DealController::class)
+        ->middleware('auth:sanctum');
+
+    Route::patch('/deals/{deal}/stage', [
+        App\Http\Controllers\Api\V1\DealController::class,
+        'updateStage'
+    ])->middleware('auth:sanctum');
+
+    // Deal Stages routes
+    Route::apiResource('deal-stages', App\Http\Controllers\Api\V1\DealStageController::class)
+        ->middleware('auth:sanctum');
+
+
+});

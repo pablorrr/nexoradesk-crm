@@ -1,0 +1,81 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\MoveDealStageRequest;
+use App\Http\Requests\StoreDealRequest;
+use App\Http\Requests\UpdateDealRequest;
+use App\Http\Resources\DealResource;
+use App\Services\DealService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class DealController extends Controller
+{
+    private DealService $dealService;
+
+    public function __construct(DealService $dealService)
+    {
+        $this->dealService = $dealService;
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $deals = $this->dealService->getAllDeals($request->all());
+        return response()->json([
+            'data' => DealResource::collection($deals->items()),
+            'meta' => [
+                'current_page' => $deals->currentPage(),
+                'per_page' => $deals->perPage(),
+                'total' => $deals->total(),
+                'last_page' => $deals->lastPage(),
+            ],
+        ]);
+    }
+
+    public function store(StoreDealRequest $request): JsonResponse
+    {
+        $deal = $this->dealService->createDeal($request->validated());
+
+        return response()->json([
+            'data' => DealResource::make($deal),
+        ], 201);
+    }
+
+    public function show(int $id): JsonResponse
+    {
+        $deal = $this->dealService->getDealById($id);
+        if (!$deal) {
+            return response()->json(['message' => 'Deal not found'], 404);
+        }
+        return response()->json([
+            'data' => DealResource::make($deal),
+        ]);
+    }
+
+    public function update(UpdateDealRequest $request, int $id): JsonResponse
+    {
+        $deal = $this->dealService->updateDeal($id, $request->validated());
+        return response()->json([
+            'data' => DealResource::make($deal),
+        ]);
+    }
+
+    public function updateStage(MoveDealStageRequest $request, int $id): JsonResponse
+    {
+        $deal = $this->dealService->updateDealStage($id, $request->validated()['stage_id']);
+        return response()->json([
+            'data' => DealResource::make($deal),
+        ]);
+    }
+
+    public function destroy(int $id): JsonResponse
+    {
+        $deleted = $this->dealService->deleteDeal($id);
+        if (!$deleted) {
+            return response()->json(['message' => 'Deal not found'], 404);
+        }
+        return response()->json(['message' => 'Deal deleted successfully']);
+    }
+}

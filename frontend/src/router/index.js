@@ -1,0 +1,138 @@
+import { createRouter, createWebHistory } from 'vue-router';
+
+const routes = [
+    {
+        path: '/login',
+        name: 'Login',
+        component: () => import('../pages/auth/Login.vue'),
+    },
+
+    {
+        path: '/register',
+        name: 'Register',
+        component: () => import('../pages/auth/Register.vue'),
+    },
+
+    {
+        path: '/',
+        name: 'Dashboard',
+        component: () => import('../pages/Dashboard.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    // Contacts
+    {
+        path: '/contacts',
+        name: 'Contacts',
+        component: () => import('../pages/contacts/Index.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    {
+        path: '/contacts/create',
+        name: 'ContactCreate',
+        component: () => import('../pages/contacts/Create.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    {
+        path: '/contacts/:id/edit',
+        name: 'ContactEdit',
+        component: () => import('../pages/contacts/Edit.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    {
+        path: '/contacts/:id',
+        name: 'ContactShow',
+        component: () => import('../pages/contacts/Show.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    // Companies
+    {
+        path: '/companies',
+        name: 'Companies',
+        component: () => import('../pages/companies/Index.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    {
+        path: '/companies/create',
+        name: 'CompanyCreate',
+        component: () => import('../pages/companies/Create.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    {
+        path: '/companies/:id/edit',
+        name: 'CompanyEdit',
+        component: () => import('../pages/companies/Edit.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    {
+        path: '/companies/:id',
+        name: 'CompanyShow',
+        component: () => import('../pages/companies/Show.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    // Deals
+    {
+        path: '/deals',
+        name: 'Deals',
+        component: () => import('../pages/deals/Index.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    {
+        path: '/deals/create',
+        name: 'DealCreate',
+        component: () => import('../pages/deals/Create.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    {
+        path: '/deals/:id/edit',
+        name: 'DealEdit',
+        component: () => import('../pages/deals/Edit.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    {
+        path: '/deals/:id',
+        name: 'DealShow',
+        component: () => import('../pages/deals/Show.vue'),
+        meta: { requiresAuth: true },
+    },
+];
+
+const router = createRouter({
+    history: createWebHistory(),
+    routes,
+});
+
+// Authentication guard
+router.beforeEach((to) => {
+    const token = localStorage.getItem('auth_token');
+
+    // Użytkownik niezalogowany
+    // próbuje wejść na chronioną stronę
+    if (to.meta.requiresAuth && !token) {
+        return '/login';
+    }
+
+    // Użytkownik zalogowany
+    // próbuje wejść na login/register
+    if (
+        (to.name === 'Login' || to.name === 'Register') &&
+        token
+    ) {
+        return '/';
+    }
+
+    return true;
+});
+
+export default router;

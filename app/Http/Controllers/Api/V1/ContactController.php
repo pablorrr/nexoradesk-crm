@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Http\Controllers\Api\V1;
+
+use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreContactRequest;
+use App\Http\Requests\UpdateContactRequest;
+use App\Http\Resources\ContactResource;
+use App\Services\ContactService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class ContactController extends Controller
+{
+    private ContactService $contactService;
+
+    public function __construct(ContactService $contactService)
+    {
+        $this->contactService = $contactService;
+    }
+
+    public function index(Request $request): JsonResponse
+    {
+        $contacts = $this->contactService->getAllContacts($request->all());
+        return response()->json([
+            'data' => ContactResource::collection($contacts->items()),
+            'meta' => [
+                'current_page' => $contacts->currentPage(),
+                'per_page' => $contacts->perPage(),
+                'total' => $contacts->total(),
+                'last_page' => $contacts->lastPage(),
+            ],
+        ]);
+    }
+
+    public function store(StoreContactRequest $request): JsonResponse
+    {
+        $contact = $this->contactService->createContact($request->validated());
+        return response()->json([
+            'data' => ContactResource::make($contact),
+        ], 201);
+    }
+
+    public function show(int $id): JsonResponse
+    {
+        $contact = $this->contactService->getContactById($id, ['company']);
+        if (!$contact) {
+            return response()->json(['message' => 'Contact not found'], 404);
+        }
+        return response()->json([
+            'data' => ContactResource::make($contact),
+        ]);
+    }
+
+    public function update(UpdateContactRequest $request, int $id): JsonResponse
+    {
+        $contact = $this->contactService->updateContact($id, $request->validated());
+        return response()->json([
+            'data' => ContactResource::make($contact),
+        ]);
+    }
+
+    public function destroy(int $id): JsonResponse
+    {
+        $deleted = $this->contactService->deleteContact($id);
+        if (!$deleted) {
+            return response()->json(['message' => 'Contact not found'], 404);
+        }
+        return response()->json(['message' => 'Contact deleted successfully']);
+    }
+}
