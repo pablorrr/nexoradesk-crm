@@ -18,7 +18,18 @@ class ContactFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'first_name' => fake()->firstName(),
+            'last_name' => fake()->lastName(),
+            'email' => fake()->unique()->safeEmail(),
+            'phone' => fake()->optional()->phoneNumber(),
+            'mobile' => fake()->optional()->phoneNumber(),
+            'job_title' => fake()->optional()->jobTitle(),
+            'address' => fake()->optional()->address(),
+            'city' => fake()->optional()->city(),
+            'state' => fake()->optional()->state(),
+            'country' => fake()->optional()->country(),
+            'postal_code' => fake()->optional()->postcode(),
+            'notes' => fake()->optional()->sentence(),
         ];
     }
 }

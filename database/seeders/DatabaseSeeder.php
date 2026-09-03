@@ -10,7 +10,7 @@ use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
-{
+{// TODO: Naprawić seedowanie danych CRM – poprawnie tworzyć i przypisywać Companies, Contacts oraz Deals do użytkowników.
     use WithoutModelEvents;
 
     /**
@@ -22,9 +22,9 @@ class DatabaseSeeder extends Seeder
         $users = User::factory(5)->create();
 
         // Etapy sprzedaży
-        $this->call([
-            DealStageSeeder::class,
-        ]);
+       // $this->call([
+           // DealStageSeeder::class,
+       // ]);
 
         // Dane CRM przypisane do konkretnych użytkowników
         foreach ($users as $user) {
