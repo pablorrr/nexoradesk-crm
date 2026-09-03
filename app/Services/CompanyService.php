@@ -19,6 +19,8 @@ class CompanyService
     {
         $query = $this->companyRepository;
 
+        $query->where('user_id', '=', auth()->id());
+
         if (isset($filters['search'])) {
             $query->search($filters['search'], ['name', 'email', 'website']);
         }
@@ -44,6 +46,7 @@ class CompanyService
 
     public function createCompany(array $data): \App\Models\Company
     {
+        $data['user_id'] = auth()->id();
         return $this->companyRepository->create($data);
     }
 

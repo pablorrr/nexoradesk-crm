@@ -4,7 +4,7 @@ namespace App\Policies;
 
 use App\Models\Deal;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
+
 
 class DealPolicy
 {
@@ -13,7 +13,7 @@ class DealPolicy
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -21,7 +21,7 @@ class DealPolicy
      */
     public function view(User $user, Deal $deal): bool
     {
-        return false;
+        return $user->id === $deal->user_id;
     }
 
     /**
@@ -29,7 +29,7 @@ class DealPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -37,7 +37,7 @@ class DealPolicy
      */
     public function update(User $user, Deal $deal): bool
     {
-        return false;
+        return $user->id === $deal->user_id;
     }
 
     /**
@@ -45,7 +45,7 @@ class DealPolicy
      */
     public function delete(User $user, Deal $deal): bool
     {
-        return false;
+        return $user->id === $deal->user_id;
     }
 
     /**
@@ -53,7 +53,7 @@ class DealPolicy
      */
     public function restore(User $user, Deal $deal): bool
     {
-        return false;
+        return $user->id === $deal->user_id;
     }
 
     /**
@@ -61,6 +61,6 @@ class DealPolicy
      */
     public function forceDelete(User $user, Deal $deal): bool
     {
-        return false;
+        return $user->id === $deal->user_id;
     }
 }

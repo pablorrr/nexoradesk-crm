@@ -8,12 +8,18 @@ use Illuminate\Auth\Access\Response;
 
 class CompanyPolicy
 {
+    // TODO: System uprawnień Premium
+// - Dodać role: Pracownik, Manager, Admin.
+// - Pracownik: dostęp tylko do własnych rekordów.
+// - Manager: dostęp do własnych rekordów + rekordów zespołu.
+// - Admin: pełny dostęp do wszystkich rekordów.
+// - Rozszerzyć obecne Policies, zachowując logikę własności opartą na user_id.
     /**
      * Determine whether the user can view any models.
      */
     public function viewAny(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -21,7 +27,7 @@ class CompanyPolicy
      */
     public function view(User $user, Company $company): bool
     {
-        return false;
+        return $user->id === $company->user_id;
     }
 
     /**
@@ -29,7 +35,7 @@ class CompanyPolicy
      */
     public function create(User $user): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -37,7 +43,7 @@ class CompanyPolicy
      */
     public function update(User $user, Company $company): bool
     {
-        return false;
+        return $user->id === $company->user_id;
     }
 
     /**
@@ -45,7 +51,7 @@ class CompanyPolicy
      */
     public function delete(User $user, Company $company): bool
     {
-        return false;
+        return $user->id === $company->user_id;
     }
 
     /**
@@ -53,7 +59,7 @@ class CompanyPolicy
      */
     public function restore(User $user, Company $company): bool
     {
-        return false;
+        return $user->id === $company->user_id;
     }
 
     /**
@@ -61,6 +67,6 @@ class CompanyPolicy
      */
     public function forceDelete(User $user, Company $company): bool
     {
-        return false;
+        return $user->id === $company->user_id;
     }
 }

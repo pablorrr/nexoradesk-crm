@@ -2,6 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Company;
+use App\Models\Contact;
+use App\Models\Deal;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -15,15 +18,27 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Użytkownicy CRM
+        $users = User::factory(5)->create();
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
-
+        // Etapy sprzedaży
         $this->call([
             DealStageSeeder::class,
         ]);
+
+        // Dane CRM przypisane do konkretnych użytkowników
+        foreach ($users as $user) {
+            $user->companies()->createMany(
+                Company::factory(3)->make()->toArray()
+            );
+
+            $user->contacts()->createMany(
+                Contact::factory(5)->make()->toArray()
+            );
+
+            $user->deals()->createMany(
+                Deal::factory(3)->make()->toArray()
+            );
+        }
     }
 }

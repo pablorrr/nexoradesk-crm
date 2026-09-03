@@ -12,6 +12,7 @@ class Contact extends Model
     use SoftDeletes;
 
     protected $fillable = [
+        'user_id',
         'company_id',
         'first_name',
         'last_name',
@@ -31,6 +32,11 @@ class Contact extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     public function company(): BelongsTo
     {

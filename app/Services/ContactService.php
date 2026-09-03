@@ -24,6 +24,8 @@ class ContactService
     {
         $query = $this->contactRepository;
 
+        $query->where('user_id', '=', auth()->id());
+
         if (isset($filters['search'])) {
             $query->search($filters['search'], ['first_name', 'last_name', 'email']);
         }
