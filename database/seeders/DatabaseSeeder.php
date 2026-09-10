@@ -5,12 +5,15 @@ namespace Database\Seeders;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Deal;
+use App\Models\DealStage;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
-{// TODO: Naprawić seedowanie danych CRM – poprawnie tworzyć i przypisywać Companies, Contacts oraz Deals do użytkowników.
+{
+    // TODO: Naprawić seedowanie danych CRM – poprawnie tworzyć i przypisywać Companies, Contacts oraz Deals do użytkowników.
+
     use WithoutModelEvents;
 
     /**
@@ -22,23 +25,46 @@ class DatabaseSeeder extends Seeder
         $users = User::factory(5)->create();
 
         // Etapy sprzedaży
-       // $this->call([
-           // DealStageSeeder::class,
-       // ]);
+        $this->call([
+            DealStageSeeder::class,
+        ]);
+
+        $stages = DealStage::all();
 
         // Dane CRM przypisane do konkretnych użytkowników
         foreach ($users as $user) {
-            $user->companies()->createMany(
-                Company::factory(3)->make()->toArray()
-            );
 
-            $user->contacts()->createMany(
-                Contact::factory(5)->make()->toArray()
-            );
+            // Firmy użytkownika
+            $companies = Company::factory(3)->create([
+                'user_id' => $user->id,
+            ]);
 
-            $user->deals()->createMany(
-                Deal::factory(3)->make()->toArray()
-            );
+            // Kontakty przypisane do firm użytkownika
+            foreach ($companies as $company) {
+                Contact::factory(2)->create([
+                    'user_id' => $user->id,
+                    'company_id' => $company->id,
+                ]);
+            }
+
+            // Kontakty użytkownika
+            $contacts = Contact::where('user_id', $user->id)->get();
+
+            // Deale przypisane do firm, kontaktów i etapów
+            foreach ($companies as $company) {
+                $companyContacts = $contacts
+                    ->where('company_id', $company->id)
+                    ->values();
+
+                Deal::factory(3)->create([
+                    'user_id' => $user->id,
+                    'company_id' => $company->id,
+                    'contact_id' => $companyContacts->isNotEmpty()
+                        ? $companyContacts->random()->id
+                        : null,
+                    'deal_stage_id' => $stages->random()->id,
+                ]);
+            }
         }
     }
 }

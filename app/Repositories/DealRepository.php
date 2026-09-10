@@ -13,41 +13,107 @@ class DealRepository extends BaseRepository
     }
 
     /**
-     * Get all deals assigned to a specific stage.
-     * One stage can contain many deals.
+     * Get all deals assigned to a specific stage
+     * and belonging to the current user.
      */
     public function byStage(int $stageId): Collection
     {
         return $this->model
+            ->where('user_id', auth()->id())
             ->where('deal_stage_id', $stageId)
             ->get();
     }
 
     /**
-     * Get all deals belonging to a specific contact.
-     * One contact can have many deals.
+     * Get all deals belonging to a specific contact
+     * and the current user.
      */
     public function byContact(int $contactId): Collection
     {
         return $this->model
+            ->where('user_id', auth()->id())
             ->where('contact_id', $contactId)
             ->get();
     }
 
     /**
-     * Get all deals belonging to a specific company.
-     * One company can have many deals.
+     * Get all deals belonging to a specific company
+     * and the current user.
      */
     public function byCompany(int $companyId): Collection
     {
         return $this->model
+            ->where('user_id', auth()->id())
             ->where('company_id', $companyId)
             ->get();
     }
 
     /**
+     * Start a query limited to deals belonging
+     * to the currently authenticated user.
+     */
+    public function forCurrentUser(): self
+    {
+        $this->model = $this->model
+            ->where('user_id', auth()->id());
+
+        return $this;
+    }
+
+    /**
+     * Find a deal belonging to the current user.
+     */
+    public function findForCurrentUser(int $id): ?Deal
+    {
+        return $this->model
+            ->where('user_id', auth()->id())
+            ->find($id);
+    }
+
+    /**
+     * Update a deal belonging to the current user.
+     */
+    public function updateForCurrentUser(int $id, array $data): Deal
+    {
+        $deal = $this->findForCurrentUser($id);
+
+        if (!$deal) {
+            throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+        }
+
+        $deal->update($data);
+
+        return $deal->fresh();
+    }
+
+    /**
+     * Delete a deal belonging to the current user.
+     */
+    public function deleteForCurrentUser(int $id): bool
+    {
+        $deal = $this->findForCurrentUser($id);
+
+        if (!$deal) {
+            return false;
+        }
+
+        return $deal->delete();
+    }
+
+    /**
+     * Create a deal assigned to the currently authenticated user.
+     *
+     * user_id is always taken from the authenticated user.
+     */
+    public function createForCurrentUser(array $data): Deal
+    {
+        $data['user_id'] = auth()->id();
+
+        return $this->getModel()->create($data);
+    }
+
+    /**
      * Load the contact, company and deal stage relationships.
-     * Prevents additional queries when accessing related data.
      */
     public function withRelations(): self
     {
@@ -62,7 +128,6 @@ class DealRepository extends BaseRepository
 
     /**
      * Get only active deals.
-     * Active means the deal is neither won nor lost.
      */
     public function active(): self
     {
