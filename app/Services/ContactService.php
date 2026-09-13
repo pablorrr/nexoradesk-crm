@@ -46,6 +46,7 @@ class ContactService
         if (!empty($with)) {
             $this->contactRepository->with($with);
         }
+
         return $this->contactRepository->find($id);
     }
 
@@ -53,10 +54,14 @@ class ContactService
     {
         if (isset($data['company_id'])) {
             $company = $this->companyRepository->find($data['company_id']);
+
             if (!$company) {
                 throw new \Exception('Company not found');
             }
         }
+
+        // Przypisanie kontaktu do aktualnie zalogowanego użytkownika.
+        $data['user_id'] = auth()->id();
 
         return $this->contactRepository->create($data);
     }
@@ -65,6 +70,7 @@ class ContactService
     {
         if (isset($data['company_id'])) {
             $company = $this->companyRepository->find($data['company_id']);
+
             if (!$company) {
                 throw new \Exception('Company not found');
             }

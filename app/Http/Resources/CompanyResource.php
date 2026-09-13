@@ -16,6 +16,7 @@ class CompanyResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'user_id' => $this->user_id,
             'name' => $this->name,
             'website' => $this->website,
             'industry' => $this->industry,
