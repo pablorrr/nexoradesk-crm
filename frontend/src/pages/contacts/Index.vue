@@ -1,5 +1,5 @@
 <template>
-    <!-- todo:nie widac companies -->
+
     <div class="min-h-screen bg-slate-50">
 
         <Navigation />

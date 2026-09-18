@@ -12,7 +12,7 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    // TODO: Naprawić seedowanie danych CRM – poprawnie tworzyć i przypisywać Companies, Contacts oraz Deals do użytkowników.
+
 
     use WithoutModelEvents;
 

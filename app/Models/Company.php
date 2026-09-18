@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Company extends Model
-{ //todo: dprawdz poprawny zapis   wszytskich table z poziomu fornt end fiorlmulraz i wi ch wwyswietlanie front end, badaj roznice dla roznych userow , maja widziec rozne wartoci.
+{
     use SoftDeletes, HasFactory;
 
     protected $fillable = [

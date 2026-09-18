@@ -13,9 +13,8 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 { //todo: zmina barer token na session auth w koncowej fazie proejektu: lepsza ochrona
-    //todo:sprawdzeni czy  dziala sejs na azasadzie  userzy nie widza obcyh taskow
-    //  companies itd
     // todo: przed publikacja free zrob reczny research co maja wersji free crm
+    // todo: ustawic  bezposerdnie przekierowanie na strone z logowaniem przy pierwszym uruchominieu apki
     public function register(RegisterRequest $request): JsonResponse
     {
         $validated = $request->validated();
