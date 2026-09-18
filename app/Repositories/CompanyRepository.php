@@ -14,7 +14,10 @@ class CompanyRepository extends BaseRepository
 
     public function searchByName(string $name): Collection
     {
-        return $this->model->where('name', 'like', "%{$name}%")->get();
+        return $this->model
+            ->where('user_id', auth()->id())
+            ->where('name', 'like', "%{$name}%")
+            ->get();
     }
 
     public function withContacts(): self

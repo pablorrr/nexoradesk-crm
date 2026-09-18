@@ -14,19 +14,28 @@ class ContactRepository extends BaseRepository
 
     public function searchByCompany(int $companyId): Collection
     {
-        return $this->model->where('company_id', $companyId)->get();
+        return $this->model
+            ->where('user_id', auth()->id())
+            ->where('company_id', $companyId)
+            ->get();
     }
 
     public function searchByName(string $name): Collection
     {
         return $this->model
-            ->where('first_name', 'like', "%{$name}%")
-            ->orWhere('last_name', 'like', "%{$name}%")
+            ->where('user_id', auth()->id())
+            ->where(function ($query) use ($name) {
+                $query->where('first_name', 'like', "%{$name}%")
+                    ->orWhere('last_name', 'like', "%{$name}%");
+            })
             ->get();
     }
 
     public function searchByEmail(string $email): ?Contact
     {
-        return $this->model->where('email', $email)->first();
+        return $this->model
+            ->where('user_id', auth()->id())
+            ->where('email', $email)
+            ->first();
     }
 }

@@ -46,5 +46,9 @@ Route::prefix('v1')->group(function () {
     Route::apiResource('deal-stages', App\Http\Controllers\Api\V1\DealStageController::class)
         ->middleware('auth:sanctum');
 
-
+// Search route
+    Route::get('/search', [
+        App\Http\Controllers\Api\V1\SearchController::class,
+        'search'
+    ])->middleware('auth:sanctum');
 });
