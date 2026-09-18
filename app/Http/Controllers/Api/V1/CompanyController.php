@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CompanyController extends Controller
-{
+{//todo:dodoaj funkcje usuwania rekordow
     private CompanyService $companyService;
 
     public function __construct(CompanyService $companyService)

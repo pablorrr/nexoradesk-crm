@@ -9,6 +9,7 @@ use Illuminate\Auth\Access\Response;
 class CompanyPolicy
 {
     // TODO: System uprawnień Premium
+    //todo usuwanie rekordow w tabelach
 // - Dodać role: Pracownik, Manager, Admin.
 // - Pracownik: dostęp tylko do własnych rekordów.
 // - Manager: dostęp do własnych rekordów + rekordów zespołu.
