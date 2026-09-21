@@ -96,6 +96,23 @@
                     </p>
 
                 </div>
+
+
+
+                <!-- Tasks -->
+
+                <div class="crm-card p-6 group animate-fade-up">
+
+                    <p class="text-sm text-slate-500">
+                        Tasks
+                    </p>
+
+                    <p class="mt-3 text-4xl font-bold text-slate-900">
+                        {{ stats.tasks }}
+                    </p>
+
+                </div>
+
             </div>
 
 
@@ -126,7 +143,6 @@
                     automation and collaboration tools.
                 </p>
 
-
             </div>
 
 
@@ -148,13 +164,17 @@ import Navigation from '../components/Navigation.vue';
 import { useContactsStore } from '../stores/contacts';
 import { useCompaniesStore } from '../stores/companies';
 import { useDealsStore } from '../stores/deals';
+import { useTasksStore } from '../stores/tasks';
 
 
 
 const contactsStore = useContactsStore();
+
 const companiesStore = useCompaniesStore();
+
 const dealsStore = useDealsStore();
 
+const tasksStore = useTasksStore();
 
 
 
@@ -165,6 +185,9 @@ const stats = ref({
     companies: 0,
 
     deals: 0,
+
+    tasks: 0,
+
 });
 
 
@@ -176,8 +199,8 @@ onMounted(async () => {
 
         await companiesStore.fetchCompanies();
 
-        stats.value.companies = companiesStore.companies.length;
-
+        stats.value.companies =
+            companiesStore.companies.length;
 
     } catch (error) {
 
@@ -194,8 +217,8 @@ onMounted(async () => {
 
         await contactsStore.fetchContacts();
 
-        stats.value.contacts = contactsStore.contacts.length;
-
+        stats.value.contacts =
+            contactsStore.contacts.length;
 
     } catch (error) {
 
@@ -212,8 +235,8 @@ onMounted(async () => {
 
         await dealsStore.fetchDeals();
 
-        stats.value.deals = dealsStore.deals.length;
-
+        stats.value.deals =
+            dealsStore.deals.length;
 
     } catch (error) {
 
@@ -230,8 +253,8 @@ onMounted(async () => {
 
         await tasksStore.fetchTasks();
 
-        stats.value.tasks = tasksStore.tasks.length;
-
+        stats.value.tasks =
+            tasksStore.tasks.length;
 
     } catch (error) {
 
@@ -243,8 +266,6 @@ onMounted(async () => {
     }
 
 
-
 });
-
 
 </script>

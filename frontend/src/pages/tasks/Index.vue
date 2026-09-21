@@ -1,257 +1,607 @@
+<template>
+
+    <div class="min-h-screen bg-slate-50">
+
+        <Navigation/>
+
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+            <!-- Header -->
+
+            <div class="mb-10 animate-fade-up">
+
+                <div class="flex items-center justify-between">
+
+                    <div>
+
+                        <h1 class="text-4xl font-bold tracking-tight text-slate-900">
+                            Tasks
+                        </h1>
+
+                        <p class="mt-3 text-lg text-slate-500">
+                            Manage your tasks and activities in your CRM.
+                        </p>
+
+                    </div>
+
+                    <router-link
+                        to="/tasks/create"
+                        class="
+                        hidden md:flex
+                        items-center gap-2
+                        rounded-xl
+                        bg-indigo-600
+                        px-5 py-3
+                        text-white
+                        font-medium
+                        shadow-lg
+                        shadow-indigo-200
+                        hover:bg-indigo-700
+                        hover:-translate-y-0.5
+                        transition
+                        "
+                    >
+
+                        <span class="text-xl">
+                            +
+                        </span>
+
+                        Add Task
+
+                    </router-link>
+
+                </div>
+
+            </div>
+
+
+            <!-- Tasks Table -->
+
+            <div class="crm-card p-6 animate-fade-up">
+
+                <div class="overflow-hidden">
+
+                    <table class="w-full table-fixed">
+
+                        <thead>
+
+                        <tr class="border-b border-slate-200">
+
+                            <th
+                                class="w-[28%] px-4 py-4 text-left text-sm font-semibold text-slate-500"
+                            >
+                                Task
+                            </th>
+
+                            <th
+                                class="w-[15%] px-4 py-4 text-left text-sm font-semibold text-slate-500"
+                            >
+                                Company
+                            </th>
+
+                            <th
+                                class="w-[12%] px-4 py-4 text-left text-sm font-semibold text-slate-500"
+                            >
+                                Status
+                            </th>
+
+                            <th
+                                class="w-[12%] px-4 py-4 text-left text-sm font-semibold text-slate-500"
+                            >
+                                Priority
+                            </th>
+
+                            <th
+                                class="w-[13%] px-4 py-4 text-left text-sm font-semibold text-slate-500"
+                            >
+                                Due Date
+                            </th>
+
+                            <th
+                                class="w-[20%] px-4 py-4 text-right text-sm font-semibold text-slate-500"
+                            >
+                                Actions
+                            </th>
+
+                        </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+                        <!-- Loading -->
+
+                        <tr v-if="loading">
+
+                            <td
+                                colspan="6"
+                                class="py-10 text-center text-slate-500"
+                            >
+
+                                <div class="animate-pulse">
+                                    Loading tasks...
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+
+                        <!-- Empty -->
+
+                        <tr v-else-if="tasks.length === 0">
+
+                            <td
+                                colspan="6"
+                                class="py-10 text-center text-slate-500"
+                            >
+
+                                No tasks found
+
+                            </td>
+
+                        </tr>
+
+
+                        <!-- Data -->
+
+                        <tr
+                            v-for="task in tasks"
+                            :key="task.id"
+                            class="
+                            border-b
+                            border-slate-100
+                            hover:bg-slate-50
+                            transition
+                            group
+                            "
+                        >
+
+                            <!-- Task -->
+
+                            <td class="px-4 py-5">
+
+                                <div class="flex items-center gap-3 min-w-0">
+
+                                    <div
+                                        class="
+                                        h-10
+                                        w-10
+                                        shrink-0
+                                        rounded-xl
+                                        bg-indigo-100
+                                        flex
+                                        items-center
+                                        justify-center
+                                        text-indigo-600
+                                        font-bold
+                                        "
+                                    >
+
+                                        {{ task.title?.charAt(0)?.toUpperCase() || '?' }}
+
+                                    </div>
+
+
+                                    <div class="min-w-0">
+
+                                        <p
+                                            class="
+                                            text-sm
+                                            font-semibold
+                                            text-slate-900
+                                            truncate
+                                            "
+                                        >
+                                            {{ task.title }}
+                                        </p>
+
+                                        <p
+                                            v-if="task.description"
+                                            class="
+                                            mt-1
+                                            truncate
+                                            text-xs
+                                            text-slate-500
+                                            "
+                                        >
+                                            {{ task.description }}
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                            </td>
+
+
+                            <!-- Company -->
+
+                            <td
+                                class="
+                                px-4
+                                py-5
+                                text-sm
+                                text-slate-500
+                                "
+                            >
+
+                                <span
+                                    v-if="task.company"
+                                    class="block truncate"
+                                >
+                                    {{ task.company.name }}
+                                </span>
+
+                                <span v-else>
+                                    -
+                                </span>
+
+                            </td>
+
+
+                            <!-- Status -->
+
+                            <td class="px-4 py-5">
+
+                                <span
+                                    :class="statusClasses(task.status)"
+                                    class="
+                                    inline-flex
+                                    max-w-full
+                                    rounded-full
+                                    px-3
+                                    py-1
+                                    text-xs
+                                    font-medium
+                                    truncate
+                                    "
+                                >
+
+                                    {{ statusLabel(task.status) }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- Priority -->
+
+                            <td class="px-4 py-5">
+
+                                <span
+                                    :class="priorityClasses(task.priority)"
+                                    class="
+                                    inline-flex
+                                    max-w-full
+                                    rounded-full
+                                    px-3
+                                    py-1
+                                    text-xs
+                                    font-medium
+                                    truncate
+                                    "
+                                >
+
+                                    {{ priorityLabel(task.priority) }}
+
+                                </span>
+
+                            </td>
+
+
+                            <!-- Due Date -->
+
+                            <td
+                                class="
+                                px-4
+                                py-5
+                                text-sm
+                                text-slate-500
+                                "
+                            >
+
+                                <span class="block truncate">
+                                    {{ formatDate(task.due_date) }}
+                                </span>
+
+                            </td>
+
+
+                            <!-- Actions -->
+
+                            <td
+                                class="
+                                px-4
+                                py-5
+                                text-right
+                                "
+                            >
+
+                                <div class="flex items-center justify-end gap-1.5">
+
+                                    <!-- View -->
+
+                                    <router-link
+                                        :to="`/tasks/${task.id}`"
+                                        class="
+                                        inline-flex
+                                        shrink-0
+                                        rounded-lg
+                                        bg-indigo-50
+                                        px-3
+                                        py-2
+                                        text-xs
+                                        font-medium
+                                        text-indigo-600
+                                        hover:bg-indigo-600
+                                        hover:text-white
+                                        transition
+                                        "
+                                    >
+
+                                        View
+
+                                    </router-link>
+
+
+                                    <!-- Edit -->
+
+                                    <router-link
+                                        :to="`/tasks/${task.id}/edit`"
+                                        class="
+                                        inline-flex
+                                        shrink-0
+                                        rounded-lg
+                                        bg-slate-100
+                                        px-3
+                                        py-2
+                                        text-xs
+                                        font-medium
+                                        text-slate-600
+                                        hover:bg-slate-200
+                                        transition
+                                        "
+                                    >
+
+                                        Edit
+
+                                    </router-link>
+
+
+                                    <!-- Complete -->
+
+                                    <button
+                                        v-if="task.status !== 'completed'"
+                                        type="button"
+                                        @click="completeTask(task.id)"
+                                        class="
+                                        inline-flex
+                                        shrink-0
+                                        rounded-lg
+                                        bg-emerald-50
+                                        px-3
+                                        py-2
+                                        text-xs
+                                        font-medium
+                                        text-emerald-600
+                                        hover:bg-emerald-600
+                                        hover:text-white
+                                        transition
+                                        "
+                                    >
+
+                                        Complete
+
+                                    </button>
+
+
+                                    <!-- Delete -->
+
+                                    <button
+                                        type="button"
+                                        @click="deleteTask(task.id)"
+                                        class="
+                                        inline-flex
+                                        shrink-0
+                                        rounded-lg
+                                        bg-red-50
+                                        px-3
+                                        py-2
+                                        text-xs
+                                        font-medium
+                                        text-red-600
+                                        hover:bg-red-600
+                                        hover:text-white
+                                        transition
+                                        "
+                                    >
+
+                                        Delete
+
+                                    </button>
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</template>
+
+
 <script setup>
+
 import { onMounted } from 'vue';
-import { useRouter } from 'vue-router';
+import { storeToRefs } from 'pinia';
+
+import Navigation from '../../components/Navigation.vue';
 import { useTasksStore } from '../../stores/tasks';
 
-const router = useRouter();
+
 const tasksStore = useTasksStore();
 
+
+const {
+    tasks,
+    loading,
+} = storeToRefs(tasksStore);
+
+
 onMounted(() => {
+
     tasksStore.fetchTasks();
+
 });
 
-function goToCreate() {
-    router.push('/tasks/create');
-}
-
-function goToShow(id) {
-    router.push(`/tasks/${id}`);
-}
-
-function goToEdit(id) {
-    router.push(`/tasks/${id}/edit`);
-}
-
-async function completeTask(id) {
-    await tasksStore.completeTask(id);
-}
-
-async function deleteTask(id) {
-    if (!confirm('Czy na pewno chcesz usunąć ten task?')) {
-        return;
-    }
-
-    await tasksStore.deleteTask(id);
-}
 
 function formatDate(date) {
+
     if (!date) {
         return '-';
     }
 
-    return new Date(date).toLocaleString('pl-PL');
+    const value = new Date(date);
+
+    if (Number.isNaN(value.getTime())) {
+        return '-';
+    }
+
+    return value.toLocaleString('pl-PL');
+
 }
 
+
 function statusLabel(status) {
+
     const labels = {
-        pending: 'Oczekuje',
-        in_progress: 'W trakcie',
-        completed: 'Wykonany',
-        cancelled: 'Anulowany',
+        pending: 'Pending',
+        in_progress: 'In Progress',
+        completed: 'Completed',
+        cancelled: 'Cancelled',
     };
 
     return labels[status] ?? status;
+
 }
 
+
+function statusClasses(status) {
+
+    const classes = {
+
+        pending:
+            'bg-amber-100 text-amber-700',
+
+        in_progress:
+            'bg-indigo-100 text-indigo-700',
+
+        completed:
+            'bg-emerald-100 text-emerald-700',
+
+        cancelled:
+            'bg-slate-100 text-slate-600',
+
+    };
+
+    return classes[status]
+        ?? 'bg-slate-100 text-slate-600';
+
+}
+
+
 function priorityLabel(priority) {
+
     const labels = {
-        low: 'Niski',
-        medium: 'Średni',
-        high: 'Wysoki',
+
+        low: 'Low',
+
+        medium: 'Medium',
+
+        high: 'High',
+
     };
 
     return labels[priority] ?? priority;
+
 }
+
+
+function priorityClasses(priority) {
+
+    const classes = {
+
+        low:
+            'bg-slate-100 text-slate-600',
+
+        medium:
+            'bg-amber-100 text-amber-700',
+
+        high:
+            'bg-red-100 text-red-700',
+
+    };
+
+    return classes[priority]
+        ?? 'bg-slate-100 text-slate-600';
+
+}
+
+
+async function completeTask(id) {
+
+    try {
+
+        await tasksStore.completeTask(id);
+
+    } catch (error) {
+
+        console.error(
+            'Error completing task:',
+            error
+        );
+
+    }
+
+}
+
+
+async function deleteTask(id) {
+
+    if (
+        !confirm(
+            'Are you sure you want to delete this task?'
+        )
+    ) {
+        return;
+    }
+
+    try {
+
+        await tasksStore.deleteTask(id);
+
+    } catch (error) {
+
+        console.error(
+            'Error deleting task:',
+            error
+        );
+
+    }
+
+}
+
 </script>
-
-<template>
-    <div class="space-y-6">
-
-        <!-- Header -->
-        <div class="flex items-center justify-between">
-            <div>
-                <h1 class="text-2xl font-semibold text-gray-900">
-                    Tasks
-                </h1>
-
-                <p class="mt-1 text-sm text-gray-500">
-                    Lista Twoich zadań
-                </p>
-            </div>
-
-            <button
-                type="button"
-                @click="goToCreate"
-                class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-gray-800"
-            >
-                + Dodaj task
-            </button>
-        </div>
-
-        <!-- Loading -->
-        <div
-            v-if="tasksStore.loading"
-            class="rounded-xl border border-gray-200 bg-white p-8 text-center text-sm text-gray-500"
-        >
-            Ładowanie tasków...
-        </div>
-
-        <!-- Error -->
-        <div
-            v-else-if="tasksStore.error"
-            class="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-        >
-            Nie udało się pobrać tasków.
-        </div>
-
-        <!-- Empty -->
-        <div
-            v-else-if="tasksStore.tasks.length === 0"
-            class="rounded-xl border border-gray-200 bg-white p-10 text-center"
-        >
-            <h2 class="text-lg font-medium text-gray-900">
-                Brak tasków
-            </h2>
-
-            <p class="mt-1 text-sm text-gray-500">
-                Nie masz jeszcze żadnych zadań.
-            </p>
-
-            <button
-                type="button"
-                @click="goToCreate"
-                class="mt-5 rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
-            >
-                Dodaj pierwszy task
-            </button>
-        </div>
-
-        <!-- Tasks table -->
-        <div
-            v-else
-            class="overflow-hidden rounded-xl border border-gray-200 bg-white"
-        >
-            <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200">
-
-                    <thead class="bg-gray-50">
-                    <tr>
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Task
-                        </th>
-
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Firma
-                        </th>
-
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Kontakt
-                        </th>
-
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Status
-                        </th>
-
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Priorytet
-                        </th>
-
-                        <th class="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Termin
-                        </th>
-
-                        <th class="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wider text-gray-500">
-                            Akcje
-                        </th>
-                    </tr>
-                    </thead>
-
-                    <tbody class="divide-y divide-gray-100">
-
-                    <tr
-                        v-for="task in tasksStore.tasks"
-                        :key="task.id"
-                        class="transition hover:bg-gray-50"
-                    >
-                        <td class="px-6 py-4">
-                            <div class="font-medium text-gray-900">
-                                {{ task.title }}
-                            </div>
-
-                            <div
-                                v-if="task.description"
-                                class="mt-1 max-w-xs truncate text-sm text-gray-500"
-                            >
-                                {{ task.description }}
-                            </div>
-                        </td>
-
-                        <td class="px-6 py-4 text-sm text-gray-700">
-                            {{ task.company?.name ?? '-' }}
-                        </td>
-
-                        <td class="px-6 py-4 text-sm text-gray-700">
-                            {{ task.contact?.name ?? '-' }}
-                        </td>
-
-                        <td class="px-6 py-4">
-                                <span class="rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700">
-                                    {{ statusLabel(task.status) }}
-                                </span>
-                        </td>
-
-                        <td class="px-6 py-4 text-sm text-gray-700">
-                            {{ priorityLabel(task.priority) }}
-                        </td>
-
-                        <td class="px-6 py-4 text-sm text-gray-700">
-                            {{ formatDate(task.due_date) }}
-                        </td>
-
-                        <td class="px-6 py-4">
-                            <div class="flex justify-end gap-2">
-
-                                <button
-                                    type="button"
-                                    @click="goToShow(task.id)"
-                                    class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
-                                >
-                                    Podgląd
-                                </button>
-
-                                <button
-                                    type="button"
-                                    @click="goToEdit(task.id)"
-                                    class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
-                                >
-                                    Edytuj
-                                </button>
-
-                                <button
-                                    v-if="task.status !== 'completed'"
-                                    type="button"
-                                    @click="completeTask(task.id)"
-                                    class="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-50"
-                                >
-                                    Wykonaj
-                                </button>
-
-                                <button
-                                    type="button"
-                                    @click="deleteTask(task.id)"
-                                    class="rounded-lg border border-red-200 px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
-                                >
-                                    Usuń
-                                </button>
-
-                            </div>
-                        </td>
-                    </tr>
-
-                    </tbody>
-                </table>
-            </div>
-        </div>
-
-    </div>
-</template>
