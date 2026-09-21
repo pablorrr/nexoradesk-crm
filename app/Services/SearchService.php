@@ -5,11 +5,12 @@ namespace App\Services;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Deal;
+use App\Models\Task;
 
 class SearchService
 {
     /**
-     * Global search across companies, contacts and deals.
+     * Global search across companies, contacts, deals and tasks.
      *
      * Wyniki są zawsze ograniczone do aktualnie zalogowanego użytkownika.
      */
@@ -24,6 +25,7 @@ class SearchService
                 'companies' => collect(),
                 'contacts' => collect(),
                 'deals' => collect(),
+                'tasks' => collect(),
             ];
         }
 
@@ -55,10 +57,20 @@ class SearchService
             ->with(['contact', 'company', 'stage'])
             ->get();
 
+        $tasks = Task::query()
+            ->where('user_id', $userId)
+            ->where(function ($query) use ($term) {
+                $query->where('title', 'like', "%{$term}%")
+                    ->orWhere('description', 'like', "%{$term}%");
+            })
+            ->with(['company', 'contact', 'deal'])
+            ->get();
+
         return [
             'companies' => $companies,
             'contacts' => $contacts,
             'deals' => $deals,
+            'tasks' => $tasks,
         ];
     }
 }

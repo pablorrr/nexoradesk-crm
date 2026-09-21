@@ -7,6 +7,7 @@ export const useSearchStore = defineStore('search', () => {
         companies: [],
         contacts: [],
         deals: [],
+        tasks: [],
     });
 
     const loading = ref(false);
@@ -36,6 +37,7 @@ export const useSearchStore = defineStore('search', () => {
             companies: [],
             contacts: [],
             deals: [],
+            tasks: [],
         };
 
         error.value = null;

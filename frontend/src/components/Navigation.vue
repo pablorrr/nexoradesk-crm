@@ -227,6 +227,40 @@
 
                                 </div>
 
+
+                                <!-- Tasks -->
+
+                                <div
+                                    v-if="searchStore.results.tasks.length"
+                                >
+
+                                    <div class="px-4 py-2 bg-gray-50 text-xs font-semibold text-gray-500 uppercase">
+                                        Tasks
+                                    </div>
+
+                                    <button
+                                        v-for="task in searchStore.results.tasks"
+                                        :key="`task-${task.id}`"
+                                        type="button"
+                                        class="w-full text-left px-4 py-3 hover:bg-gray-50 border-b border-gray-100"
+                                        @click="openTask(task.id)"
+                                    >
+
+                                        <div class="text-sm font-medium text-gray-900">
+                                            {{ task.title }}
+                                        </div>
+
+                                        <div
+                                            v-if="task.company?.name"
+                                            class="text-xs text-gray-500 mt-1"
+                                        >
+                                            {{ task.company.name }}
+                                        </div>
+
+                                    </button>
+
+                                </div>
+
                             </div>
 
 
@@ -309,7 +343,8 @@ const hasResults = computed(() => {
     return (
         searchStore.results.companies.length > 0 ||
         searchStore.results.contacts.length > 0 ||
-        searchStore.results.deals.length > 0
+        searchStore.results.deals.length > 0 ||
+        searchStore.results.tasks.length > 0
     );
 
 });
@@ -385,6 +420,15 @@ function openDeal(id) {
     clearSearch();
 
     router.push(`/deals/${id}`);
+
+}
+
+
+function openTask(id) {
+
+    clearSearch();
+
+    router.push(`/tasks/${id}`);
 
 }
 

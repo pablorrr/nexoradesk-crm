@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Task extends Model
-{
+{//TODO CRM: naprawić usuwanie tasków utworzonych przez seed — ręcznie dodane taski usuwają się poprawnie, seedowe nie.
     use HasFactory;
 
     protected $fillable = [
