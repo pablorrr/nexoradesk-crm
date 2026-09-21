@@ -115,7 +115,7 @@ const router = createRouter({
 
 // Authentication guard
 router.beforeEach((to) => {
-    const token = localStorage.getItem('auth_token');
+    const token = sessionStorage.getItem('auth_token');
 
     // Użytkownik niezalogowany
     // próbuje wejść na chronioną stronę
