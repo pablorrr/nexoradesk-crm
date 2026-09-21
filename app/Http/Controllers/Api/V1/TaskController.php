@@ -3,9 +3,129 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Http\Request;
+use App\Http\Requests\StoreTaskRequest;
+use App\Http\Resources\TaskResource;
+use App\Models\Task;
+use App\Services\TaskService;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Gate;
 
 class TaskController extends Controller
 {
-    //
+    public function __construct(
+        protected TaskService $taskService
+    ) {
+    }
+
+    /**
+     * Lista tasków zalogowanego użytkownika.
+     */
+    public function index(): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAny', Task::class);
+
+        return TaskResource::collection(
+            $this->taskService->getUserTasks()
+        );
+    }
+
+    /**
+     * Utworzenie nowego taska.
+     */
+    public function store(StoreTaskRequest $request): TaskResource
+    {
+        Gate::authorize('create', Task::class);
+
+        $task = $this->taskService->create(
+            $request->validated()
+        );
+
+        $task->load([
+            'company',
+            'contact',
+            'deal',
+        ]);
+
+        return new TaskResource($task);
+    }
+
+    /**
+     * Wyświetlenie pojedynczego taska.
+     */
+    public function show(int $id): TaskResource
+    {
+        $task = Task::findOrFail($id);
+
+        Gate::authorize('view', $task);
+
+        $task->load([
+            'company',
+            'contact',
+            'deal',
+        ]);
+
+        return new TaskResource($task);
+    }
+
+    /**
+     * Aktualizacja taska.
+     */
+    public function update(
+        StoreTaskRequest $request,
+        int $id
+    ): TaskResource {
+        $task = Task::findOrFail($id);
+
+        Gate::authorize('update', $task);
+
+        $task = $this->taskService->update(
+            $id,
+            $request->validated()
+        );
+
+        $task->load([
+            'company',
+            'contact',
+            'deal',
+        ]);
+
+        return new TaskResource($task);
+    }
+
+    /**
+     * Usunięcie taska.
+     */
+    public function destroy(int $id): JsonResponse
+    {
+        $task = Task::findOrFail($id);
+
+        Gate::authorize('delete', $task);
+
+        $this->taskService->delete($id);
+
+        return response()->json([
+            'message' => 'Task został usunięty.',
+        ]);
+    }
+
+    /**
+     * Oznaczenie taska jako wykonany.
+     */
+    public function complete(int $id): TaskResource
+    {
+        $task = Task::findOrFail($id);
+
+        Gate::authorize('update', $task);
+
+        $task = $this->taskService->complete($id);
+
+        $task->load([
+            'company',
+            'contact',
+            'deal',
+        ]);
+
+        return new TaskResource($task);
+    }
 }

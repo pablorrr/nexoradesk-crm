@@ -106,6 +106,35 @@ const routes = [
         component: () => import('../pages/deals/Show.vue'),
         meta: { requiresAuth: true },
     },
+
+    // Tasks
+    {
+        path: '/tasks',
+        name: 'Tasks',
+        component: () => import('../pages/Tasks/Index.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    {
+        path: '/tasks/create',
+        name: 'TaskCreate',
+        component: () => import('../pages/Tasks/Create.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    {
+        path: '/tasks/:id/edit',
+        name: 'TaskEdit',
+        component: () => import('../pages/Tasks/Edit.vue'),
+        meta: { requiresAuth: true },
+    },
+
+    {
+        path: '/tasks/:id',
+        name: 'TaskShow',
+        component: () => import('../pages/Tasks/Show.vue'),
+        meta: { requiresAuth: true },
+    },
 ];
 
 const router = createRouter({

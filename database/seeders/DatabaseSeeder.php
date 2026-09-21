@@ -6,14 +6,13 @@ use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Deal;
 use App\Models\DealStage;
+use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-
-
     use WithoutModelEvents;
 
     /**
@@ -65,6 +64,12 @@ class DatabaseSeeder extends Seeder
                     'deal_stage_id' => $stages->random()->id,
                 ]);
             }
+
+            // Taski użytkownika
+            Task::factory(5)->create([
+                'user_id' => $user->id,
+                'created_by' => $user->id,
+            ]);
         }
     }
 }

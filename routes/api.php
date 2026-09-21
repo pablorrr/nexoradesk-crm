@@ -1,6 +1,5 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,8 +19,10 @@ Route::prefix('v1')->group(function () {
     // Auth routes
     Route::post('/register', [App\Http\Controllers\Api\V1\AuthController::class, 'register']);
     Route::post('/login', [App\Http\Controllers\Api\V1\AuthController::class, 'login']);
+
     Route::post('/logout', [App\Http\Controllers\Api\V1\AuthController::class, 'logout'])
         ->middleware('auth:sanctum');
+
     Route::get('/user', [App\Http\Controllers\Api\V1\AuthController::class, 'user'])
         ->middleware('auth:sanctum');
 
@@ -46,7 +47,16 @@ Route::prefix('v1')->group(function () {
     Route::apiResource('deal-stages', App\Http\Controllers\Api\V1\DealStageController::class)
         ->middleware('auth:sanctum');
 
-// Search route
+    // Tasks routes
+    Route::apiResource('tasks', App\Http\Controllers\Api\V1\TaskController::class)
+        ->middleware('auth:sanctum');
+
+    Route::patch('/tasks/{task}/complete', [
+        App\Http\Controllers\Api\V1\TaskController::class,
+        'complete'
+    ])->middleware('auth:sanctum');
+
+    // Search route
     Route::get('/search', [
         App\Http\Controllers\Api\V1\SearchController::class,
         'search'
