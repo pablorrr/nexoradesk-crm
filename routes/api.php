@@ -48,6 +48,16 @@ Route::prefix('v1')->group(function () {
         ->middleware('auth:sanctum');
 
     // Tasks routes
+    Route::get('/tasks/deleted', [
+        App\Http\Controllers\Api\V1\TaskController::class,
+        'deleted'
+    ])->middleware('auth:sanctum');
+
+    Route::patch('/tasks/{task}/restore', [
+        App\Http\Controllers\Api\V1\TaskController::class,
+        'restore'
+    ])->middleware('auth:sanctum');
+
     Route::apiResource('tasks', App\Http\Controllers\Api\V1\TaskController::class)
         ->middleware('auth:sanctum');
 

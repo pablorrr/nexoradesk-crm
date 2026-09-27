@@ -49,6 +49,22 @@ class TaskService
     }
 
     /**
+     * Pobiera usunięte taski zalogowanego użytkownika.
+     */
+    public function getDeletedTasks(): Collection
+    {
+        return Task::onlyTrashed()
+            ->where('user_id', Auth::id())
+            ->with([
+                'company',
+                'contact',
+                'deal',
+            ])
+            ->orderBy('deleted_at', 'desc')
+            ->get();
+    }
+
+    /**
      * Tworzy taska dla zalogowanego użytkownika.
      */
     public function create(array $data): Task
@@ -93,6 +109,24 @@ class TaskService
         }
 
         return $this->taskRepository->delete($id);
+    }
+
+    /**
+     * Przywraca usuniętego taska należącego do zalogowanego użytkownika.
+     */
+    public function restore(int $id): Task
+    {
+        $task = Task::onlyTrashed()
+            ->where('user_id', Auth::id())
+            ->find($id);
+
+        if (!$task) {
+            abort(404);
+        }
+
+        $task->restore();
+
+        return $task->fresh();
     }
 
     /**

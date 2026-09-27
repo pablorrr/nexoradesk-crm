@@ -25,6 +25,7 @@
                     </div>
 
                     <router-link
+                        v-if="!showDeleted"
                         to="/tasks/create"
                         class="
                         hidden md:flex
@@ -51,6 +52,53 @@
                     </router-link>
 
                 </div>
+
+            </div>
+
+
+            <!-- View Switcher -->
+
+            <div class="mb-6 flex items-center gap-2">
+
+                <button
+                    type="button"
+                    @click="switchToActive"
+                    :class="
+                        !showDeleted
+                            ? 'bg-indigo-600 text-white shadow-sm'
+                            : 'bg-white text-slate-600 hover:bg-slate-50'
+                    "
+                    class="
+                    rounded-lg
+                    px-4
+                    py-2
+                    text-sm
+                    font-medium
+                    transition
+                    "
+                >
+                    Active Tasks
+                </button>
+
+                <button
+                    type="button"
+                    @click="switchToDeleted"
+                    :class="
+                        showDeleted
+                            ? 'bg-indigo-600 text-white shadow-sm'
+                            : 'bg-white text-slate-600 hover:bg-slate-50'
+                    "
+                    class="
+                    rounded-lg
+                    px-4
+                    py-2
+                    text-sm
+                    font-medium
+                    transition
+                    "
+                >
+                    Deleted Tasks
+                </button>
 
             </div>
 
@@ -94,7 +142,7 @@
                             <th
                                 class="w-[13%] px-4 py-4 text-left text-sm font-semibold text-slate-500"
                             >
-                                Due Date
+                                {{ showDeleted ? 'Deleted At' : 'Due Date' }}
                             </th>
 
                             <th
@@ -130,14 +178,19 @@
 
                         <!-- Empty -->
 
-                        <tr v-else-if="tasks.length === 0">
+                        <tr
+                            v-else-if="currentTasks.length === 0"
+                        >
 
                             <td
                                 colspan="6"
                                 class="py-10 text-center text-slate-500"
                             >
 
-                                No tasks found
+                                {{ showDeleted
+                                ? 'No deleted tasks found'
+                                : 'No tasks found'
+                                }}
 
                             </td>
 
@@ -147,7 +200,7 @@
                         <!-- Data -->
 
                         <tr
-                            v-for="task in tasks"
+                            v-for="task in currentTasks"
                             :key="task.id"
                             class="
                             border-b
@@ -291,7 +344,7 @@
                             </td>
 
 
-                            <!-- Due Date -->
+                            <!-- Date -->
 
                             <td
                                 class="
@@ -303,7 +356,13 @@
                             >
 
                                 <span class="block truncate">
-                                    {{ formatDate(task.due_date) }}
+
+                                    {{
+                                        showDeleted
+                                            ? formatDate(task.deleted_at)
+                                            : formatDate(task.due_date)
+                                    }}
+
                                 </span>
 
                             </td>
@@ -321,106 +380,142 @@
 
                                 <div class="flex items-center justify-end gap-1.5">
 
-                                    <!-- View -->
+                                    <!-- Active actions -->
 
-                                    <router-link
-                                        :to="`/tasks/${task.id}`"
-                                        class="
-                                        inline-flex
-                                        shrink-0
-                                        rounded-lg
-                                        bg-indigo-50
-                                        px-3
-                                        py-2
-                                        text-xs
-                                        font-medium
-                                        text-indigo-600
-                                        hover:bg-indigo-600
-                                        hover:text-white
-                                        transition
-                                        "
-                                    >
+                                    <template v-if="!showDeleted">
 
-                                        View
+                                        <!-- View -->
 
-                                    </router-link>
+                                        <router-link
+                                            :to="`/tasks/${task.id}`"
+                                            class="
+                                            inline-flex
+                                            shrink-0
+                                            rounded-lg
+                                            bg-indigo-50
+                                            px-3
+                                            py-2
+                                            text-xs
+                                            font-medium
+                                            text-indigo-600
+                                            hover:bg-indigo-600
+                                            hover:text-white
+                                            transition
+                                            "
+                                        >
 
+                                            View
 
-                                    <!-- Edit -->
-
-                                    <router-link
-                                        :to="`/tasks/${task.id}/edit`"
-                                        class="
-                                        inline-flex
-                                        shrink-0
-                                        rounded-lg
-                                        bg-slate-100
-                                        px-3
-                                        py-2
-                                        text-xs
-                                        font-medium
-                                        text-slate-600
-                                        hover:bg-slate-200
-                                        transition
-                                        "
-                                    >
-
-                                        Edit
-
-                                    </router-link>
+                                        </router-link>
 
 
-                                    <!-- Complete -->
+                                        <!-- Edit -->
 
-                                    <button
-                                        v-if="task.status !== 'completed'"
-                                        type="button"
-                                        @click="completeTask(task.id)"
-                                        class="
-                                        inline-flex
-                                        shrink-0
-                                        rounded-lg
-                                        bg-emerald-50
-                                        px-3
-                                        py-2
-                                        text-xs
-                                        font-medium
-                                        text-emerald-600
-                                        hover:bg-emerald-600
-                                        hover:text-white
-                                        transition
-                                        "
-                                    >
+                                        <router-link
+                                            :to="`/tasks/${task.id}/edit`"
+                                            class="
+                                            inline-flex
+                                            shrink-0
+                                            rounded-lg
+                                            bg-slate-100
+                                            px-3
+                                            py-2
+                                            text-xs
+                                            font-medium
+                                            text-slate-600
+                                            hover:bg-slate-200
+                                            transition
+                                            "
+                                        >
 
-                                        Complete
+                                            Edit
 
-                                    </button>
+                                        </router-link>
 
 
-                                    <!-- Delete -->
+                                        <!-- Complete -->
 
-                                    <button
-                                        type="button"
-                                        @click="deleteTask(task.id)"
-                                        class="
-                                        inline-flex
-                                        shrink-0
-                                        rounded-lg
-                                        bg-red-50
-                                        px-3
-                                        py-2
-                                        text-xs
-                                        font-medium
-                                        text-red-600
-                                        hover:bg-red-600
-                                        hover:text-white
-                                        transition
-                                        "
-                                    >
+                                        <button
+                                            v-if="task.status !== 'completed'"
+                                            type="button"
+                                            @click="completeTask(task.id)"
+                                            class="
+                                            inline-flex
+                                            shrink-0
+                                            rounded-lg
+                                            bg-emerald-50
+                                            px-3
+                                            py-2
+                                            text-xs
+                                            font-medium
+                                            text-emerald-600
+                                            hover:bg-emerald-600
+                                            hover:text-white
+                                            transition
+                                            "
+                                        >
 
-                                        Delete
+                                            Complete
 
-                                    </button>
+                                        </button>
+
+
+                                        <!-- Delete -->
+
+                                        <button
+                                            type="button"
+                                            @click="deleteTask(task.id)"
+                                            class="
+                                            inline-flex
+                                            shrink-0
+                                            rounded-lg
+                                            bg-red-50
+                                            px-3
+                                            py-2
+                                            text-xs
+                                            font-medium
+                                            text-red-600
+                                            hover:bg-red-600
+                                            hover:text-white
+                                            transition
+                                            "
+                                        >
+
+                                            Delete
+
+                                        </button>
+
+                                    </template>
+
+
+                                    <!-- Deleted actions -->
+
+                                    <template v-else>
+
+                                        <button
+                                            type="button"
+                                            @click="restoreTask(task.id)"
+                                            class="
+                                            inline-flex
+                                            shrink-0
+                                            rounded-lg
+                                            bg-emerald-50
+                                            px-3
+                                            py-2
+                                            text-xs
+                                            font-medium
+                                            text-emerald-600
+                                            hover:bg-emerald-600
+                                            hover:text-white
+                                            transition
+                                            "
+                                        >
+
+                                            Restore
+
+                                        </button>
+
+                                    </template>
 
                                 </div>
 
@@ -445,7 +540,7 @@
 
 <script setup>
 
-import { onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 
 import Navigation from '../../components/Navigation.vue';
@@ -457,8 +552,21 @@ const tasksStore = useTasksStore();
 
 const {
     tasks,
+    deletedTasks,
     loading,
 } = storeToRefs(tasksStore);
+
+
+const showDeleted = ref(false);
+
+
+const currentTasks = computed(() => {
+
+    return showDeleted.value
+        ? deletedTasks.value
+        : tasks.value;
+
+});
 
 
 onMounted(() => {
@@ -466,6 +574,40 @@ onMounted(() => {
     tasksStore.fetchTasks();
 
 });
+
+
+async function loadDeletedTasks() {
+
+    try {
+
+        await tasksStore.fetchDeletedTasks();
+
+    } catch (error) {
+
+        console.error(
+            'Error loading deleted tasks:',
+            error
+        );
+
+    }
+
+}
+
+
+async function switchToDeleted() {
+
+    showDeleted.value = true;
+
+    await loadDeletedTasks();
+
+}
+
+
+function switchToActive() {
+
+    showDeleted.value = false;
+
+}
 
 
 function formatDate(date) {
@@ -597,6 +739,24 @@ async function deleteTask(id) {
 
         console.error(
             'Error deleting task:',
+            error
+        );
+
+    }
+
+}
+
+
+async function restoreTask(id) {
+
+    try {
+
+        await tasksStore.restoreTask(id);
+
+    } catch (error) {
+
+        console.error(
+            'Error restoring task:',
             error
         );
 

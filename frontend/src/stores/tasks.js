@@ -4,6 +4,7 @@ import tasksApi from '../api/tasks';
 
 export const useTasksStore = defineStore('tasks', () => {
     const tasks = ref([]);
+    const deletedTasks = ref([]);
     const task = ref(null);
     const loading = ref(false);
     const error = ref(null);
@@ -16,6 +17,23 @@ export const useTasksStore = defineStore('tasks', () => {
             const response = await tasksApi.index(params);
 
             tasks.value = response.data.data;
+        } catch (err) {
+            error.value = err.message;
+
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
+    async function fetchDeletedTasks() {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const response = await tasksApi.deleted();
+
+            deletedTasks.value = response.data.data;
         } catch (err) {
             error.value = err.message;
 
@@ -106,6 +124,31 @@ export const useTasksStore = defineStore('tasks', () => {
         }
     }
 
+    async function restoreTask(id) {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const response = await tasksApi.restore(id);
+
+            const restoredTask = response.data.data;
+
+            deletedTasks.value = deletedTasks.value.filter(
+                task => task.id !== id
+            );
+
+            tasks.value.push(restoredTask);
+
+            return restoredTask;
+        } catch (err) {
+            error.value = err.message;
+
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
     async function completeTask(id) {
         loading.value = true;
         error.value = null;
@@ -133,14 +176,17 @@ export const useTasksStore = defineStore('tasks', () => {
 
     return {
         tasks,
+        deletedTasks,
         task,
         loading,
         error,
         fetchTasks,
+        fetchDeletedTasks,
         fetchTask,
         createTask,
         updateTask,
         deleteTask,
+        restoreTask,
         completeTask,
     };
 });

@@ -46,4 +46,12 @@ class TaskPolicy
     {
         return $user->id === $task->user_id;
     }
+
+    /**
+     * Czy użytkownik może przywrócić usunięty task.
+     */
+    public function restore(User $user, Task $task): bool
+    {
+        return $user->id === $task->user_id;
+    }
 }

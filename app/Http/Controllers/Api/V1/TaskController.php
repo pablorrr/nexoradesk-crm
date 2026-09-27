@@ -31,6 +31,18 @@ class TaskController extends Controller
     }
 
     /**
+     * Lista usuniętych tasków zalogowanego użytkownika.
+     */
+    public function deleted(): AnonymousResourceCollection
+    {
+        Gate::authorize('viewAny', Task::class);
+
+        return TaskResource::collection(
+            $this->taskService->getDeletedTasks()
+        );
+    }
+
+    /**
      * Utworzenie nowego taska.
      */
     public function store(StoreTaskRequest $request): TaskResource
@@ -107,6 +119,26 @@ class TaskController extends Controller
         return response()->json([
             'message' => 'Task został usunięty.',
         ]);
+    }
+
+    /**
+     * Przywrócenie usuniętego taska.
+     */
+    public function restore(int $id): TaskResource
+    {
+        $task = Task::onlyTrashed()->findOrFail($id);
+
+        Gate::authorize('restore', $task);
+
+        $task = $this->taskService->restore($id);
+
+        $task->load([
+            'company',
+            'contact',
+            'deal',
+        ]);
+
+        return new TaskResource($task);
     }
 
     /**

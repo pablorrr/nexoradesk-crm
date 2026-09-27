@@ -89,4 +89,29 @@ class TaskTest extends TestCase
             'title' => 'Task użytkownika B',
         ]);
     }
+
+    /**
+     * Test that a task can be soft deleted.
+     */
+    public function test_task_can_be_soft_deleted(): void
+    {
+        $user = User::factory()->create();
+
+        $task = Task::factory()->create([
+            'user_id' => $user->id,
+            'created_by' => $user->id,
+            'title' => 'Task do usunięcia',
+        ]);
+
+        $response = $this
+            ->actingAs($user, 'sanctum')
+            ->deleteJson("/api/v1/tasks/{$task->id}");
+
+        $response->assertStatus(200);
+
+        $this->assertSoftDeleted('tasks', [
+            'id' => $task->id,
+            'user_id' => $user->id,
+        ]);
+    }
 }

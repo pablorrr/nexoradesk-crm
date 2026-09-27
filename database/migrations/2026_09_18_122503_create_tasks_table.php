@@ -52,6 +52,9 @@ return new class extends Migration
             $table->dateTime('completed_at')->nullable();
 
             $table->timestamps();
+
+            // Soft Delete
+            $table->softDeletes();
         });
     }
 

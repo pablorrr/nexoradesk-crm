@@ -5,6 +5,10 @@ export default {
         return apiClient.get('/tasks', { params });
     },
 
+    deleted() {
+        return apiClient.get('/tasks/deleted');
+    },
+
     show(id) {
         return apiClient.get(`/tasks/${id}`);
     },
@@ -19,6 +23,10 @@ export default {
 
     destroy(id) {
         return apiClient.delete(`/tasks/${id}`);
+    },
+
+    restore(id) {
+        return apiClient.patch(`/tasks/${id}/restore`);
     },
 
     complete(id) {

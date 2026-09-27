@@ -21,15 +21,28 @@ class TaskFactory extends Factory
      */
     public function definition(): array
     {
+        // Wybieramy użytkownika, do którego będzie należał task.
         $userId = User::query()->inRandomOrder()->value('id');
 
         return [
             'user_id' => $userId,
             'created_by' => $userId,
 
-            'company_id' => Company::query()->inRandomOrder()->value('id'),
-            'contact_id' => Contact::query()->inRandomOrder()->value('id'),
-            'deal_id' => Deal::query()->inRandomOrder()->value('id'),
+            // Powiązane rekordy muszą należeć do tego samego użytkownika.
+            'company_id' => Company::query()
+                ->where('user_id', $userId)
+                ->inRandomOrder()
+                ->value('id'),
+
+            'contact_id' => Contact::query()
+                ->where('user_id', $userId)
+                ->inRandomOrder()
+                ->value('id'),
+
+            'deal_id' => Deal::query()
+                ->where('user_id', $userId)
+                ->inRandomOrder()
+                ->value('id'),
 
             'title' => fake()->sentence(4),
             'description' => fake()->optional()->paragraph(),
@@ -47,7 +60,10 @@ class TaskFactory extends Factory
                 'high',
             ]),
 
-            'due_date' => fake()->optional()->dateTimeBetween('now', '+30 days'),
+            'due_date' => fake()->optional()->dateTimeBetween(
+                'now',
+                '+30 days'
+            ),
 
             'completed_at' => null,
         ];
