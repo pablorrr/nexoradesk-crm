@@ -25,6 +25,12 @@ export default {
         return apiClient.delete(`/tasks/${id}`);
     },
 
+    bulkDelete(ids) {
+        return apiClient.post('/tasks/bulk-delete', {
+            ids,
+        });
+    },
+
     restore(id) {
         return apiClient.patch(`/tasks/${id}/restore`);
     },

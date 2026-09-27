@@ -15,58 +15,33 @@ class TaskService
     ) {
     }
 
-    /**
-     * Pobiera taski zalogowanego użytkownika.
-     */
     public function getUserTasks(): Collection
     {
         return $this->taskRepository
             ->forUser(Auth::id())
-            ->with([
-                'company',
-                'contact',
-                'deal',
-            ])
+            ->with(['company', 'contact', 'deal'])
             ->orderBy('due_date', 'asc')
             ->get();
     }
 
-    /**
-     * Pobiera paginowane taski zalogowanego użytkownika.
-     */
-    public function getUserTasksPaginated(
-        int $perPage = 15
-    ): LengthAwarePaginator {
+    public function getUserTasksPaginated(int $perPage = 15): LengthAwarePaginator
+    {
         return $this->taskRepository
             ->forUser(Auth::id())
-            ->with([
-                'company',
-                'contact',
-                'deal',
-            ])
+            ->with(['company', 'contact', 'deal'])
             ->orderBy('due_date', 'asc')
             ->paginate($perPage);
     }
 
-    /**
-     * Pobiera usunięte taski zalogowanego użytkownika.
-     */
     public function getDeletedTasks(): Collection
     {
         return Task::onlyTrashed()
             ->where('user_id', Auth::id())
-            ->with([
-                'company',
-                'contact',
-                'deal',
-            ])
+            ->with(['company', 'contact', 'deal'])
             ->orderBy('deleted_at', 'desc')
             ->get();
     }
 
-    /**
-     * Tworzy taska dla zalogowanego użytkownika.
-     */
     public function create(array $data): Task
     {
         $userId = Auth::id();
@@ -77,9 +52,6 @@ class TaskService
         return $this->taskRepository->create($data);
     }
 
-    /**
-     * Aktualizuje taska należącego do zalogowanego użytkownika.
-     */
     public function update(int $id, array $data): Task
     {
         $task = $this->taskRepository
@@ -95,9 +67,6 @@ class TaskService
         return $this->taskRepository->update($id, $data);
     }
 
-    /**
-     * Usuwa taska należącego do zalogowanego użytkownika.
-     */
     public function delete(int $id): bool
     {
         $task = $this->taskRepository
@@ -112,8 +81,22 @@ class TaskService
     }
 
     /**
-     * Przywraca usuniętego taska należącego do zalogowanego użytkownika.
+     * SoftDelete wielu Tasks należących do zalogowanego użytkownika.
      */
+    public function bulkDelete(array $ids): int
+    {
+        $tasks = Task::query()
+            ->where('user_id', Auth::id())
+            ->whereIn('id', $ids)
+            ->get();
+
+        foreach ($tasks as $task) {
+            $task->delete();
+        }
+
+        return $tasks->count();
+    }
+
     public function restore(int $id): Task
     {
         $task = Task::onlyTrashed()
@@ -129,9 +112,6 @@ class TaskService
         return $task->fresh();
     }
 
-    /**
-     * Oznacza task jako wykonany.
-     */
     public function complete(int $id): Task
     {
         $task = $this->taskRepository

@@ -53,6 +53,11 @@ Route::prefix('v1')->group(function () {
         'deleted'
     ])->middleware('auth:sanctum');
 
+    Route::post('/tasks/bulk-delete', [
+        App\Http\Controllers\Api\V1\TaskController::class,
+        'bulkDestroy'
+    ])->middleware('auth:sanctum');
+
     Route::patch('/tasks/{task}/restore', [
         App\Http\Controllers\Api\V1\TaskController::class,
         'restore'

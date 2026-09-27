@@ -124,6 +124,25 @@ export const useTasksStore = defineStore('tasks', () => {
         }
     }
 
+    async function bulkDeleteTasks(ids) {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            await tasksApi.bulkDelete(ids);
+
+            tasks.value = tasks.value.filter(
+                task => !ids.includes(task.id)
+            );
+        } catch (err) {
+            error.value = err.message;
+
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
     async function restoreTask(id) {
         loading.value = true;
         error.value = null;
@@ -186,6 +205,7 @@ export const useTasksStore = defineStore('tasks', () => {
         createTask,
         updateTask,
         deleteTask,
+        bulkDeleteTasks,
         restoreTask,
         completeTask,
     };

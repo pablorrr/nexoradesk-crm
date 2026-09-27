@@ -48,6 +48,14 @@ class TaskPolicy
     }
 
     /**
+     * Czy użytkownik może masowo usuwać taski.
+     */
+    public function bulkDelete(User $user): bool
+    {
+        return true;
+    }
+
+    /**
      * Czy użytkownik może przywrócić usunięty task.
      */
     public function restore(User $user, Task $task): bool

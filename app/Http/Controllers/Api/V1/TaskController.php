@@ -9,6 +9,7 @@ use App\Models\Task;
 use App\Services\TaskService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class TaskController extends Controller
@@ -122,7 +123,30 @@ class TaskController extends Controller
     }
 
     /**
+     * Masowe usunięcie tasków.
+     */
+    public function bulkDestroy(Request $request): JsonResponse
+    {
+        Gate::authorize('bulkDelete', Task::class);
+
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $deletedCount = $this->taskService->bulkDelete(
+            $validated['ids']
+        );
+
+        return response()->json([
+            'message' => "Usunięto {$deletedCount} tasków.",
+            'deleted_count' => $deletedCount,
+        ]);
+    }
+
+    /**
      * Przywrócenie usuniętego taska.
+     * todo: dodoac opcje pernamantnego usuwania danych
      */
     public function restore(int $id): TaskResource
     {

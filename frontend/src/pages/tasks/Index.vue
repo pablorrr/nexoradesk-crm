@@ -103,6 +103,62 @@
             </div>
 
 
+            <!-- Bulk Actions -->
+
+            <div
+                v-if="!showDeleted && selectedTaskIds.length > 0"
+                class="
+                mb-4
+                flex
+                items-center
+                justify-between
+                gap-4
+                rounded-xl
+                border
+                border-slate-200
+                bg-white
+                px-5
+                py-3
+                "
+            >
+
+                <div class="text-sm text-slate-600">
+
+                    <span class="font-semibold text-slate-900">
+                        {{ selectedTaskIds.length }}
+                    </span>
+
+                    task{{ selectedTaskIds.length === 1 ? '' : 's' }}
+                    selected
+
+                </div>
+
+                <button
+                    type="button"
+                    @click="bulkDeleteTasks"
+                    class="
+                    inline-flex
+                    items-center
+                    rounded-lg
+                    bg-red-50
+                    px-4
+                    py-2
+                    text-sm
+                    font-medium
+                    text-red-600
+                    hover:bg-red-600
+                    hover:text-white
+                    transition
+                    "
+                >
+
+                    Delete selected
+
+                </button>
+
+            </div>
+
+
             <!-- Tasks Table -->
 
             <div class="crm-card p-6 animate-fade-up">
@@ -115,8 +171,35 @@
 
                         <tr class="border-b border-slate-200">
 
+                            <!-- Select -->
+
                             <th
-                                class="w-[28%] px-4 py-4 text-left text-sm font-semibold text-slate-500"
+                                v-if="!showDeleted"
+                                class="w-[4%] px-2 py-4 text-center"
+                            >
+
+                                <input
+                                    type="checkbox"
+                                    :checked="allTasksSelected"
+                                    :indeterminate="someTasksSelected"
+                                    :disabled="currentTasks.length === 0"
+                                    @change="toggleSelectAll"
+                                    class="
+                                    h-4
+                                    w-4
+                                    rounded
+                                    border-slate-300
+                                    text-indigo-600
+                                    focus:ring-indigo-500
+                                    "
+                                    aria-label="Select all tasks"
+                                >
+
+                            </th>
+
+                            <th
+                                :class="showDeleted ? 'w-[28%]' : 'w-[24%]'"
+                                class="px-4 py-4 text-left text-sm font-semibold text-slate-500"
                             >
                                 Task
                             </th>
@@ -163,7 +246,7 @@
                         <tr v-if="loading">
 
                             <td
-                                colspan="6"
+                                :colspan="showDeleted ? 6 : 7"
                                 class="py-10 text-center text-slate-500"
                             >
 
@@ -183,7 +266,7 @@
                         >
 
                             <td
-                                colspan="6"
+                                :colspan="showDeleted ? 6 : 7"
                                 class="py-10 text-center text-slate-500"
                             >
 
@@ -210,6 +293,31 @@
                             group
                             "
                         >
+
+                            <!-- Select -->
+
+                            <td
+                                v-if="!showDeleted"
+                                class="px-2 py-5 text-center"
+                            >
+
+                                <input
+                                    type="checkbox"
+                                    :value="task.id"
+                                    v-model="selectedTaskIds"
+                                    class="
+                                    h-4
+                                    w-4
+                                    rounded
+                                    border-slate-300
+                                    text-indigo-600
+                                    focus:ring-indigo-500
+                                    "
+                                    :aria-label="`Select task ${task.title}`"
+                                >
+
+                            </td>
+
 
                             <!-- Task -->
 
@@ -559,12 +667,34 @@ const {
 
 const showDeleted = ref(false);
 
+const selectedTaskIds = ref([]);
+
 
 const currentTasks = computed(() => {
 
     return showDeleted.value
         ? deletedTasks.value
         : tasks.value;
+
+});
+
+
+const allTasksSelected = computed(() => {
+
+    return (
+        currentTasks.value.length > 0 &&
+        selectedTaskIds.value.length === currentTasks.value.length
+    );
+
+});
+
+
+const someTasksSelected = computed(() => {
+
+    return (
+        selectedTaskIds.value.length > 0 &&
+        selectedTaskIds.value.length < currentTasks.value.length
+    );
 
 });
 
@@ -596,6 +726,8 @@ async function loadDeletedTasks() {
 
 async function switchToDeleted() {
 
+    selectedTaskIds.value = [];
+
     showDeleted.value = true;
 
     await loadDeletedTasks();
@@ -605,7 +737,26 @@ async function switchToDeleted() {
 
 function switchToActive() {
 
+    selectedTaskIds.value = [];
+
     showDeleted.value = false;
+
+}
+
+
+function toggleSelectAll() {
+
+    if (allTasksSelected.value) {
+
+        selectedTaskIds.value = [];
+
+        return;
+
+    }
+
+    selectedTaskIds.value = currentTasks.value.map(
+        task => task.id
+    );
 
 }
 
@@ -735,10 +886,50 @@ async function deleteTask(id) {
 
         await tasksStore.deleteTask(id);
 
+        selectedTaskIds.value = selectedTaskIds.value.filter(
+            taskId => taskId !== id
+        );
+
     } catch (error) {
 
         console.error(
             'Error deleting task:',
+            error
+        );
+
+    }
+
+}
+
+
+async function bulkDeleteTasks() {
+
+    if (selectedTaskIds.value.length === 0) {
+        return;
+    }
+
+    const count = selectedTaskIds.value.length;
+
+    if (
+        !confirm(
+            `Are you sure you want to delete ${count} selected task${count === 1 ? '' : 's'}?`
+        )
+    ) {
+        return;
+    }
+
+    try {
+
+        await tasksStore.bulkDeleteTasks(
+            selectedTaskIds.value
+        );
+
+        selectedTaskIds.value = [];
+
+    } catch (error) {
+
+        console.error(
+            'Error bulk deleting tasks:',
             error
         );
 
