@@ -25,6 +25,7 @@
                     </div>
 
                     <router-link
+                        v-if="!showDeleted"
                         to="/companies/create"
                         class="
                         hidden md:flex
@@ -54,6 +55,110 @@
 
             </div>
 
+
+            <!-- View Switcher -->
+
+            <div class="mb-6 flex items-center gap-2">
+
+                <button
+                    type="button"
+                    @click="switchToActive"
+                    :class="
+                        !showDeleted
+                            ? 'bg-indigo-600 text-white shadow-sm'
+                            : 'bg-white text-slate-600 hover:bg-slate-50'
+                    "
+                    class="
+                    rounded-lg
+                    px-4
+                    py-2
+                    text-sm
+                    font-medium
+                    transition
+                    "
+                >
+                    Active Companies
+                </button>
+
+                <button
+                    type="button"
+                    @click="switchToDeleted"
+                    :class="
+                        showDeleted
+                            ? 'bg-indigo-600 text-white shadow-sm'
+                            : 'bg-white text-slate-600 hover:bg-slate-50'
+                    "
+                    class="
+                    rounded-lg
+                    px-4
+                    py-2
+                    text-sm
+                    font-medium
+                    transition
+                    "
+                >
+                    Deleted Companies
+                </button>
+
+            </div>
+
+
+            <!-- Bulk Actions -->
+
+            <div
+                v-if="!showDeleted && selectedCompanyIds.length > 0"
+                class="
+                mb-4
+                flex
+                items-center
+                justify-between
+                gap-4
+                rounded-xl
+                border
+                border-slate-200
+                bg-white
+                px-5
+                py-3
+                "
+            >
+
+                <div class="text-sm text-slate-600">
+
+                    <span class="font-semibold text-slate-900">
+                        {{ selectedCompanyIds.length }}
+                    </span>
+
+                    compan{{ selectedCompanyIds.length === 1 ? 'y' : 'ies' }}
+                    selected
+
+                </div>
+
+                <button
+                    type="button"
+                    @click="bulkDeleteCompanies"
+                    class="
+                    inline-flex
+                    items-center
+                    rounded-lg
+                    bg-red-50
+                    px-4
+                    py-2
+                    text-sm
+                    font-medium
+                    text-red-600
+                    hover:bg-red-600
+                    hover:text-white
+                    transition
+                    "
+                >
+
+                    Delete selected
+
+                </button>
+
+            </div>
+
+
             <!-- Companies Table -->
 
             <div class="crm-card p-6 animate-fade-up">
@@ -66,11 +171,43 @@
 
                         <tr class="border-b border-slate-200">
 
+                            <!-- Select -->
+
+                            <th
+                                v-if="!showDeleted"
+                                class="w-[5%] px-4 py-4 text-center"
+                            >
+
+                                <input
+                                    type="checkbox"
+                                    :checked="allCompaniesSelected"
+                                    :indeterminate="someCompaniesSelected"
+                                    :disabled="currentCompanies.length === 0"
+                                    @change="toggleSelectAll"
+                                    class="
+                                    h-4
+                                    w-4
+                                    rounded
+                                    border-slate-300
+                                    text-indigo-600
+                                    focus:ring-indigo-500
+                                    "
+                                    aria-label="Select all companies"
+                                >
+
+                            </th>
+
+
+                            <!-- Name -->
+
                             <th
                                 class="px-6 py-4 text-left text-sm font-semibold text-slate-500"
                             >
                                 Name
                             </th>
+
+
+                            <!-- Website -->
 
                             <th
                                 class="px-6 py-4 text-left text-sm font-semibold text-slate-500"
@@ -78,11 +215,26 @@
                                 Website
                             </th>
 
+
+                            <!-- Industry -->
+
                             <th
                                 class="px-6 py-4 text-left text-sm font-semibold text-slate-500"
                             >
                                 Industry
                             </th>
+
+
+                            <!-- Date -->
+
+                            <th
+                                class="px-6 py-4 text-left text-sm font-semibold text-slate-500"
+                            >
+                                {{ showDeleted ? 'Deleted At' : '' }}
+                            </th>
+
+
+                            <!-- Actions -->
 
                             <th
                                 class="px-6 py-4 text-right text-sm font-semibold text-slate-500"
@@ -94,6 +246,7 @@
 
                         </thead>
 
+
                         <tbody>
 
                         <!-- Loading -->
@@ -101,7 +254,7 @@
                         <tr v-if="loading">
 
                             <td
-                                colspan="4"
+                                :colspan="showDeleted ? 5 : 6"
                                 class="py-10 text-center text-slate-500"
                             >
 
@@ -113,25 +266,32 @@
 
                         </tr>
 
+
                         <!-- Empty -->
 
-                        <tr v-else-if="companies.length === 0">
+                        <tr
+                            v-else-if="currentCompanies.length === 0"
+                        >
 
                             <td
-                                colspan="4"
+                                :colspan="showDeleted ? 5 : 6"
                                 class="py-10 text-center text-slate-500"
                             >
 
-                                No companies found
+                                {{ showDeleted
+                                ? 'No deleted companies found'
+                                : 'No companies found'
+                                }}
 
                             </td>
 
                         </tr>
 
+
                         <!-- Data -->
 
                         <tr
-                            v-for="company in companies"
+                            v-for="company in currentCompanies"
                             :key="company.id"
                             class="
                             border-b
@@ -141,6 +301,31 @@
                             group
                             "
                         >
+
+                            <!-- Select -->
+
+                            <td
+                                v-if="!showDeleted"
+                                class="px-4 py-5 text-center"
+                            >
+
+                                <input
+                                    type="checkbox"
+                                    :value="company.id"
+                                    v-model="selectedCompanyIds"
+                                    class="
+                                    h-4
+                                    w-4
+                                    rounded
+                                    border-slate-300
+                                    text-indigo-600
+                                    focus:ring-indigo-500
+                                    "
+                                    :aria-label="`Select company ${company.name}`"
+                                >
+
+                            </td>
+
 
                             <!-- Name -->
 
@@ -186,6 +371,7 @@
 
                             </td>
 
+
                             <!-- Website -->
 
                             <td
@@ -208,6 +394,7 @@
                                 </span>
 
                             </td>
+
 
                             <!-- Industry -->
 
@@ -232,6 +419,31 @@
 
                             </td>
 
+
+                            <!-- Deleted At -->
+
+                            <td
+                                class="
+                                px-6
+                                py-5
+                                text-sm
+                                text-slate-500
+                                "
+                            >
+
+                                <span v-if="showDeleted">
+
+                                    {{ formatDate(company.deleted_at) }}
+
+                                </span>
+
+                                <span v-else>
+                                    -
+                                </span>
+
+                            </td>
+
+
                             <!-- Actions -->
 
                             <td
@@ -242,26 +454,88 @@
                                 "
                             >
 
-                                <router-link
-                                    :to="`/companies/${company.id}`"
-                                    class="
-                                    inline-flex
-                                    rounded-xl
-                                    bg-indigo-50
-                                    px-4
-                                    py-2
-                                    text-sm
-                                    font-medium
-                                    text-indigo-600
-                                    hover:bg-indigo-600
-                                    hover:text-white
-                                    transition
-                                    "
-                                >
+                                <div class="flex items-center justify-end gap-2">
 
-                                    View
+                                    <!-- Active actions -->
 
-                                </router-link>
+                                    <template v-if="!showDeleted">
+
+                                        <router-link
+                                            :to="`/companies/${company.id}`"
+                                            class="
+                                            inline-flex
+                                            rounded-xl
+                                            bg-indigo-50
+                                            px-4
+                                            py-2
+                                            text-sm
+                                            font-medium
+                                            text-indigo-600
+                                            hover:bg-indigo-600
+                                            hover:text-white
+                                            transition
+                                            "
+                                        >
+
+                                            View
+
+                                        </router-link>
+
+
+                                        <button
+                                            type="button"
+                                            @click="deleteCompany(company.id)"
+                                            class="
+                                            inline-flex
+                                            rounded-xl
+                                            bg-red-50
+                                            px-4
+                                            py-2
+                                            text-sm
+                                            font-medium
+                                            text-red-600
+                                            hover:bg-red-600
+                                            hover:text-white
+                                            transition
+                                            "
+                                        >
+
+                                            Delete
+
+                                        </button>
+
+                                    </template>
+
+
+                                    <!-- Deleted actions -->
+
+                                    <template v-else>
+
+                                        <button
+                                            type="button"
+                                            @click="restoreCompany(company.id)"
+                                            class="
+                                            inline-flex
+                                            rounded-xl
+                                            bg-emerald-50
+                                            px-4
+                                            py-2
+                                            text-sm
+                                            font-medium
+                                            text-emerald-600
+                                            hover:bg-emerald-600
+                                            hover:text-white
+                                            transition
+                                            "
+                                        >
+
+                                            Restore
+
+                                        </button>
+
+                                    </template>
+
+                                </div>
 
                             </td>
 
@@ -281,24 +555,220 @@
 
 </template>
 
+
 <script setup>
 
-import { ref, onMounted } from 'vue';
-import { useCompaniesStore } from '../../stores/companies';
+import { computed, onMounted, ref } from 'vue';
 import { storeToRefs } from 'pinia';
+
 import Navigation from '../../components/Navigation.vue';
+import { useCompaniesStore } from '../../stores/companies';
+
 
 const companiesStore = useCompaniesStore();
 
+
 const {
     companies,
-    loading
+    deletedCompanies,
+    loading,
 } = storeToRefs(companiesStore);
+
+
+const showDeleted = ref(false);
+
+const selectedCompanyIds = ref([]);
+
+
+const currentCompanies = computed(() => {
+
+    return showDeleted.value
+        ? deletedCompanies.value
+        : companies.value;
+
+});
+
+
+const allCompaniesSelected = computed(() => {
+
+    return (
+        currentCompanies.value.length > 0 &&
+        selectedCompanyIds.value.length === currentCompanies.value.length
+    );
+
+});
+
+
+const someCompaniesSelected = computed(() => {
+
+    return (
+        selectedCompanyIds.value.length > 0 &&
+        selectedCompanyIds.value.length < currentCompanies.value.length
+    );
+
+});
+
 
 onMounted(() => {
 
     companiesStore.fetchCompanies();
 
 });
+
+
+async function loadDeletedCompanies() {
+
+    try {
+
+        await companiesStore.fetchDeletedCompanies();
+
+    } catch (error) {
+
+        console.error(
+            'Error loading deleted companies:',
+            error
+        );
+
+    }
+
+}
+
+
+async function switchToDeleted() {
+
+    selectedCompanyIds.value = [];
+
+    showDeleted.value = true;
+
+    await loadDeletedCompanies();
+
+}
+
+
+function switchToActive() {
+
+    selectedCompanyIds.value = [];
+
+    showDeleted.value = false;
+
+}
+
+
+function toggleSelectAll() {
+
+    if (allCompaniesSelected.value) {
+
+        selectedCompanyIds.value = [];
+
+        return;
+
+    }
+
+    selectedCompanyIds.value = currentCompanies.value.map(
+        company => company.id
+    );
+
+}
+
+
+function formatDate(date) {
+
+    if (!date) {
+        return '-';
+    }
+
+    const value = new Date(date);
+
+    if (Number.isNaN(value.getTime())) {
+        return '-';
+    }
+
+    return value.toLocaleString('pl-PL');
+
+}
+
+
+async function deleteCompany(id) {
+
+    if (
+        !confirm(
+            'Are you sure you want to delete this company?'
+        )
+    ) {
+        return;
+    }
+
+    try {
+
+        await companiesStore.deleteCompany(id);
+
+        selectedCompanyIds.value = selectedCompanyIds.value.filter(
+            companyId => companyId !== id
+        );
+
+    } catch (error) {
+
+        console.error(
+            'Error deleting company:',
+            error
+        );
+
+    }
+
+}
+
+
+async function bulkDeleteCompanies() {
+
+    if (selectedCompanyIds.value.length === 0) {
+        return;
+    }
+
+    const count = selectedCompanyIds.value.length;
+
+    if (
+        !confirm(
+            `Are you sure you want to delete ${count} selected compan${count === 1 ? 'y' : 'ies'}?`
+        )
+    ) {
+        return;
+    }
+
+    try {
+
+        await companiesStore.bulkDeleteCompanies(
+            selectedCompanyIds.value
+        );
+
+        selectedCompanyIds.value = [];
+
+    } catch (error) {
+
+        console.error(
+            'Error bulk deleting companies:',
+            error
+        );
+
+    }
+
+}
+
+
+async function restoreCompany(id) {
+
+    try {
+
+        await companiesStore.restoreCompany(id);
+
+    } catch (error) {
+
+        console.error(
+            'Error restoring company:',
+            error
+        );
+
+    }
+
+}
 
 </script>

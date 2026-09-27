@@ -31,6 +31,21 @@ Route::prefix('v1')->group(function () {
         ->middleware('auth:sanctum');
 
     // Companies routes
+    Route::get('/companies/deleted', [
+        App\Http\Controllers\Api\V1\CompanyController::class,
+        'deleted'
+    ])->middleware('auth:sanctum');
+
+    Route::post('/companies/bulk-delete', [
+        App\Http\Controllers\Api\V1\CompanyController::class,
+        'bulkDestroy'
+    ])->middleware('auth:sanctum');
+
+    Route::patch('/companies/{company}/restore', [
+        App\Http\Controllers\Api\V1\CompanyController::class,
+        'restore'
+    ])->middleware('auth:sanctum');
+
     Route::apiResource('companies', App\Http\Controllers\Api\V1\CompanyController::class)
         ->middleware('auth:sanctum');
 

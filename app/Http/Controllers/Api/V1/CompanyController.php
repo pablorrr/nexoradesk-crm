@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CompanyController extends Controller
-{//todo:dodoaj funkcje usuwania rekordow
+{
     private CompanyService $companyService;
 
     public function __construct(CompanyService $companyService)
@@ -22,6 +22,7 @@ class CompanyController extends Controller
     public function index(Request $request): JsonResponse
     {
         $companies = $this->companyService->getAllCompanies($request->all());
+
         return response()->json([
             'data' => CompanyResource::collection($companies->items()),
             'meta' => [
@@ -35,7 +36,10 @@ class CompanyController extends Controller
 
     public function store(StoreCompanyRequest $request): JsonResponse
     {
-        $company = $this->companyService->createCompany($request->validated());
+        $company = $this->companyService->createCompany(
+            $request->validated()
+        );
+
         return response()->json([
             'data' => CompanyResource::make($company),
         ], 201);
@@ -43,29 +47,101 @@ class CompanyController extends Controller
 
     public function show(int $id): JsonResponse
     {
-        $company = $this->companyService->getCompanyById($id, ['contacts', 'deals']);
+        $company = $this->companyService->getCompanyById(
+            $id,
+            ['contacts', 'deals']
+        );
+
         if (!$company) {
-            return response()->json(['message' => 'Company not found'], 404);
+            return response()->json([
+                'message' => 'Company not found',
+            ], 404);
         }
+
         return response()->json([
             'data' => CompanyResource::make($company),
         ]);
     }
 
-    public function update(UpdateCompanyRequest $request, int $id): JsonResponse
-    {
-        $company = $this->companyService->updateCompany($id, $request->validated());
+    public function update(
+        UpdateCompanyRequest $request,
+        int $id
+    ): JsonResponse {
+        $company = $this->companyService->updateCompany(
+            $id,
+            $request->validated()
+        );
+
         return response()->json([
             'data' => CompanyResource::make($company),
         ]);
     }
 
+    /**
+     * SoftDelete firmy.
+     */
     public function destroy(int $id): JsonResponse
     {
         $deleted = $this->companyService->deleteCompany($id);
+
         if (!$deleted) {
-            return response()->json(['message' => 'Company not found'], 404);
+            return response()->json([
+                'message' => 'Company not found',
+            ], 404);
         }
-        return response()->json(['message' => 'Company deleted successfully']);
+
+        return response()->json([
+            'message' => 'Company deleted successfully',
+        ]);
+    }
+
+    /**
+     * Lista usuniętych firm zalogowanego użytkownika.
+     */
+    public function deleted(): JsonResponse
+    {
+        $companies = $this->companyService->getDeletedCompanies();
+
+        return response()->json([
+            'data' => CompanyResource::collection($companies),
+        ]);
+    }
+
+    /**
+     * Masowe SoftDelete firm.
+     */
+    public function bulkDestroy(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $deletedCount = $this->companyService->bulkDeleteCompanies(
+            $validated['ids']
+        );
+
+        return response()->json([
+            'message' => "Usunięto {$deletedCount} firm.",
+            'deleted_count' => $deletedCount,
+        ]);
+    }
+
+    /**
+     * Przywrócenie usuniętej firmy.
+     */
+    public function restore(int $id): JsonResponse
+    {
+        $company = $this->companyService->restoreCompany($id);
+
+        if (!$company) {
+            return response()->json([
+                'message' => 'Company not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'data' => CompanyResource::make($company),
+        ]);
     }
 }

@@ -9,12 +9,13 @@ use Illuminate\Auth\Access\Response;
 class CompanyPolicy
 {
     // TODO: System uprawnień Premium
-    //todo usuwanie rekordow w tabelach
-// - Dodać role: Pracownik, Manager, Admin.
-// - Pracownik: dostęp tylko do własnych rekordów.
-// - Manager: dostęp do własnych rekordów + rekordów zespołu.
-// - Admin: pełny dostęp do wszystkich rekordów.
-// - Rozszerzyć obecne Policies, zachowując logikę własności opartą na user_id.
+    // TODO: usuwanie rekordów w tabelach
+    // - Dodać role: Pracownik, Manager, Admin.
+    // - Pracownik: dostęp tylko do własnych rekordów.
+    // - Manager: dostęp do własnych rekordów + rekordów zespołu.
+    // - Admin: pełny dostęp do wszystkich rekordów.
+    // - Rozszerzyć obecne Policies, zachowując logikę własności opartą na user_id.
+
     /**
      * Determine whether the user can view any models.
      */
@@ -53,6 +54,14 @@ class CompanyPolicy
     public function delete(User $user, Company $company): bool
     {
         return $user->id === $company->user_id;
+    }
+
+    /**
+     * Determine whether the user can bulk delete models.
+     */
+    public function bulkDelete(User $user): bool
+    {
+        return true;
     }
 
     /**

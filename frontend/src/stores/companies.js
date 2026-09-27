@@ -4,6 +4,7 @@ import companiesApi from '../api/companies';
 
 export const useCompaniesStore = defineStore('companies', () => {
     const companies = ref([]);
+    const deletedCompanies = ref([]);
     const company = ref(null);
     const loading = ref(false);
     const error = ref(null);
@@ -16,6 +17,23 @@ export const useCompaniesStore = defineStore('companies', () => {
             const response = await companiesApi.index(params);
 
             companies.value = response.data.data;
+        } catch (err) {
+            error.value = err.message;
+
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
+    async function fetchDeletedCompanies() {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const response = await companiesApi.deleted();
+
+            deletedCompanies.value = response.data.data;
         } catch (err) {
             error.value = err.message;
 
@@ -106,15 +124,63 @@ export const useCompaniesStore = defineStore('companies', () => {
         }
     }
 
+    async function bulkDeleteCompanies(ids) {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            await companiesApi.bulkDelete(ids);
+
+            companies.value = companies.value.filter(
+                company => !ids.includes(company.id)
+            );
+        } catch (err) {
+            error.value = err.message;
+
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
+    async function restoreCompany(id) {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const response = await companiesApi.restore(id);
+
+            const restoredCompany = response.data.data;
+
+            deletedCompanies.value = deletedCompanies.value.filter(
+                company => company.id !== id
+            );
+
+            companies.value.push(restoredCompany);
+
+            return restoredCompany;
+        } catch (err) {
+            error.value = err.message;
+
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
     return {
         companies,
+        deletedCompanies,
         company,
         loading,
         error,
         fetchCompanies,
+        fetchDeletedCompanies,
         fetchCompany,
         createCompany,
         updateCompany,
         deleteCompany,
+        bulkDeleteCompanies,
+        restoreCompany,
     };
 });
