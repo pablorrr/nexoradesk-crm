@@ -5,7 +5,6 @@ namespace App\Policies;
 use App\Models\Deal;
 use App\Models\User;
 
-
 class DealPolicy
 {
     /**
@@ -46,6 +45,14 @@ class DealPolicy
     public function delete(User $user, Deal $deal): bool
     {
         return $user->id === $deal->user_id;
+    }
+
+    /**
+     * Determine whether the user can bulk delete models.
+     */
+    public function bulkDelete(User $user): bool
+    {
+        return true;
     }
 
     /**

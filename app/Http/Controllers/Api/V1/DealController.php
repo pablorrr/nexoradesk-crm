@@ -23,6 +23,7 @@ class DealController extends Controller
     public function index(Request $request): JsonResponse
     {
         $deals = $this->dealService->getAllDeals($request->all());
+
         return response()->json([
             'data' => DealResource::collection($deals->items()),
             'meta' => [
@@ -46,9 +47,13 @@ class DealController extends Controller
     public function show(int $id): JsonResponse
     {
         $deal = $this->dealService->getDealById($id);
+
         if (!$deal) {
-            return response()->json(['message' => 'Deal not found'], 404);
+            return response()->json([
+                'message' => 'Deal not found',
+            ], 404);
         }
+
         return response()->json([
             'data' => DealResource::make($deal),
         ]);
@@ -56,26 +61,95 @@ class DealController extends Controller
 
     public function update(UpdateDealRequest $request, int $id): JsonResponse
     {
-        $deal = $this->dealService->updateDeal($id, $request->validated());
+        $deal = $this->dealService->updateDeal(
+            $id,
+            $request->validated()
+        );
+
         return response()->json([
             'data' => DealResource::make($deal),
         ]);
     }
 
-    public function updateStage(MoveDealStageRequest $request, int $id): JsonResponse
-    {
-        $deal = $this->dealService->updateDealStage($id, $request->validated()['stage_id']);
+    public function updateStage(
+        MoveDealStageRequest $request,
+        int $id
+    ): JsonResponse {
+        $deal = $this->dealService->updateDealStage(
+            $id,
+            $request->validated()['stage_id']
+        );
+
         return response()->json([
             'data' => DealResource::make($deal),
         ]);
     }
 
+    /**
+     * SoftDelete pojedynczego Deala.
+     */
     public function destroy(int $id): JsonResponse
     {
         $deleted = $this->dealService->deleteDeal($id);
+
         if (!$deleted) {
-            return response()->json(['message' => 'Deal not found'], 404);
+            return response()->json([
+                'message' => 'Deal not found',
+            ], 404);
         }
-        return response()->json(['message' => 'Deal deleted successfully']);
+
+        return response()->json([
+            'message' => 'Deal deleted successfully',
+        ]);
+    }
+
+    /**
+     * Lista usuniętych Deals zalogowanego użytkownika.
+     */
+    public function deleted(): JsonResponse
+    {
+        $deals = $this->dealService->getDeletedDeals();
+
+        return response()->json([
+            'data' => DealResource::collection($deals),
+        ]);
+    }
+
+    /**
+     * Masowe SoftDelete Deals.
+     */
+    public function bulkDestroy(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $deletedCount = $this->dealService->bulkDeleteDeals(
+            $validated['ids']
+        );
+
+        return response()->json([
+            'message' => "Usunięto {$deletedCount} deals.",
+            'deleted_count' => $deletedCount,
+        ]);
+    }
+
+    /**
+     * Przywrócenie usuniętego Deala.
+     */
+    public function restore(int $id): JsonResponse
+    {
+        $deal = $this->dealService->restoreDeal($id);
+
+        if (!$deal) {
+            return response()->json([
+                'message' => 'Deal not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'data' => DealResource::make($deal),
+        ]);
     }
 }

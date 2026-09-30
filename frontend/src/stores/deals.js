@@ -4,6 +4,7 @@ import dealsApi from '../api/deals';
 
 export const useDealsStore = defineStore('deals', () => {
     const deals = ref([]);
+    const deletedDeals = ref([]);
     const deal = ref(null);
     const loading = ref(false);
     const error = ref(null);
@@ -16,6 +17,23 @@ export const useDealsStore = defineStore('deals', () => {
             const response = await dealsApi.index(params);
 
             deals.value = response.data.data;
+        } catch (err) {
+            error.value = err.message;
+
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
+    async function fetchDeletedDeals() {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const response = await dealsApi.deleted();
+
+            deletedDeals.value = response.data.data;
         } catch (err) {
             error.value = err.message;
 
@@ -123,15 +141,70 @@ export const useDealsStore = defineStore('deals', () => {
         }
     }
 
+    async function bulkDeleteDeals(ids) {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            await dealsApi.bulkDelete(ids);
+
+            deals.value = deals.value.filter(
+                deal => !ids.includes(deal.id)
+            );
+
+            if (
+                deal.value &&
+                ids.includes(deal.value.id)
+            ) {
+                deal.value = null;
+            }
+        } catch (err) {
+            error.value = err.message;
+
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
+    async function restoreDeal(id) {
+        loading.value = true;
+        error.value = null;
+
+        try {
+            const response = await dealsApi.restore(id);
+
+            const restoredDeal = response.data.data;
+
+            deletedDeals.value = deletedDeals.value.filter(
+                deal => Number(deal.id) !== Number(id)
+            );
+
+            deals.value.push(restoredDeal);
+
+            return restoredDeal;
+        } catch (err) {
+            error.value = err.message;
+
+            throw err;
+        } finally {
+            loading.value = false;
+        }
+    }
+
     return {
         deals,
+        deletedDeals,
         deal,
         loading,
         error,
         fetchDeals,
+        fetchDeletedDeals,
         fetchDeal,
         createDeal,
         updateDeal,
         deleteDeal,
+        bulkDeleteDeals,
+        restoreDeal,
     };
 });

@@ -159,4 +159,57 @@ class DealRepository extends BaseRepository
 
         return $this;
     }
+
+    /**
+     * Get deleted deals belonging to the current user.
+     */
+    public function getDeletedForCurrentUser(): Collection
+    {
+        return $this->model
+            ->onlyTrashed()
+            ->where('user_id', auth()->id())
+            ->with([
+                'contact',
+                'company',
+                'stage',
+            ])
+            ->orderBy('deleted_at', 'desc')
+            ->get();
+    }
+
+    /**
+     * SoftDelete multiple deals belonging to the current user.
+     */
+    public function bulkDeleteForCurrentUser(array $ids): int
+    {
+        $deals = $this->model
+            ->where('user_id', auth()->id())
+            ->whereIn('id', $ids)
+            ->get();
+
+        foreach ($deals as $deal) {
+            $deal->delete();
+        }
+
+        return $deals->count();
+    }
+
+    /**
+     * Restore a deleted deal belonging to the current user.
+     */
+    public function restoreForCurrentUser(int $id): ?Deal
+    {
+        $deal = $this->model
+            ->onlyTrashed()
+            ->where('user_id', auth()->id())
+            ->find($id);
+
+        if (!$deal) {
+            return null;
+        }
+
+        $deal->restore();
+
+        return $deal->fresh();
+    }
 }

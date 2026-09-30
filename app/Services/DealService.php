@@ -7,6 +7,7 @@ use App\Repositories\DealRepository;
 use App\Repositories\DealStageRepository;
 use App\Repositories\ContactRepository;
 use App\Repositories\CompanyRepository;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class DealService
@@ -216,6 +217,33 @@ class DealService
     {
         return $this->dealRepository
             ->deleteForCurrentUser($id);
+    }
+
+    /**
+     * Get deleted deals belonging to the current user.
+     */
+    public function getDeletedDeals(): Collection
+    {
+        return $this->dealRepository
+            ->getDeletedForCurrentUser();
+    }
+
+    /**
+     * SoftDelete multiple deals belonging to the current user.
+     */
+    public function bulkDeleteDeals(array $ids): int
+    {
+        return $this->dealRepository
+            ->bulkDeleteForCurrentUser($ids);
+    }
+
+    /**
+     * Restore a deleted deal belonging to the current user.
+     */
+    public function restoreDeal(int $id): ?Deal
+    {
+        return $this->dealRepository
+            ->restoreForCurrentUser($id);
     }
 
     /**

@@ -65,6 +65,21 @@ Route::prefix('v1')->group(function () {
         ->middleware('auth:sanctum');
 
     // Deals routes
+    Route::get('/deals/deleted', [
+        App\Http\Controllers\Api\V1\DealController::class,
+        'deleted'
+    ])->middleware('auth:sanctum');
+
+    Route::post('/deals/bulk-delete', [
+        App\Http\Controllers\Api\V1\DealController::class,
+        'bulkDestroy'
+    ])->middleware('auth:sanctum');
+
+    Route::patch('/deals/{deal}/restore', [
+        App\Http\Controllers\Api\V1\DealController::class,
+        'restore'
+    ])->middleware('auth:sanctum');
+
     Route::apiResource('deals', App\Http\Controllers\Api\V1\DealController::class)
         ->middleware('auth:sanctum');
 
