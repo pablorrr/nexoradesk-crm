@@ -5,7 +5,6 @@ namespace App\Policies;
 use App\Models\Contact;
 use App\Models\User;
 
-
 class ContactPolicy
 {
     /**
@@ -46,6 +45,14 @@ class ContactPolicy
     public function delete(User $user, Contact $contact): bool
     {
         return $user->id === $contact->user_id;
+    }
+
+    /**
+     * Determine whether the user can bulk delete models.
+     */
+    public function bulkDelete(User $user): bool
+    {
+        return true;
     }
 
     /**

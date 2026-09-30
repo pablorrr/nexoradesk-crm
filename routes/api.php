@@ -27,6 +27,21 @@ Route::prefix('v1')->group(function () {
         ->middleware('auth:sanctum');
 
     // Contacts routes
+    Route::get('/contacts/deleted', [
+        App\Http\Controllers\Api\V1\ContactController::class,
+        'deleted'
+    ])->middleware('auth:sanctum');
+
+    Route::post('/contacts/bulk-delete', [
+        App\Http\Controllers\Api\V1\ContactController::class,
+        'bulkDestroy'
+    ])->middleware('auth:sanctum');
+
+    Route::patch('/contacts/{contact}/restore', [
+        App\Http\Controllers\Api\V1\ContactController::class,
+        'restore'
+    ])->middleware('auth:sanctum');
+
     Route::apiResource('contacts', App\Http\Controllers\Api\V1\ContactController::class)
         ->middleware('auth:sanctum');
 

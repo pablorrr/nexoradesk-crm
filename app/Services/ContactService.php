@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Contact;
 use App\Repositories\ContactRepository;
 use App\Repositories\CompanyRepository;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -27,7 +28,10 @@ class ContactService
         $query->where('user_id', '=', auth()->id());
 
         if (isset($filters['search'])) {
-            $query->search($filters['search'], ['first_name', 'last_name', 'email']);
+            $query->search(
+                $filters['search'],
+                ['first_name', 'last_name', 'email']
+            );
         }
 
         if (isset($filters['company_id'])) {
@@ -41,19 +45,25 @@ class ContactService
         return $query->paginate($filters['per_page'] ?? 15);
     }
 
-    public function getContactById(int $id, array $with = []): ?\App\Models\Contact
-    {
+    public function getContactById(
+        int $id,
+        array $with = []
+    ): ?Contact {
         if (!empty($with)) {
             $this->contactRepository->with($with);
         }
 
-        return $this->contactRepository->find($id);
+        return $this->contactRepository
+            ->where('user_id', '=', auth()->id())
+            ->find($id);
     }
 
-    public function createContact(array $data): \App\Models\Contact
+    public function createContact(array $data): Contact
     {
         if (isset($data['company_id'])) {
-            $company = $this->companyRepository->find($data['company_id']);
+            $company = $this->companyRepository
+                ->where('user_id', '=', auth()->id())
+                ->find($data['company_id']);
 
             if (!$company) {
                 throw new \Exception('Company not found');
@@ -66,22 +76,78 @@ class ContactService
         return $this->contactRepository->create($data);
     }
 
-    public function updateContact(int $id, array $data): \App\Models\Contact
+    public function updateContact(int $id, array $data): Contact
     {
         if (isset($data['company_id'])) {
-            $company = $this->companyRepository->find($data['company_id']);
+            $company = $this->companyRepository
+                ->where('user_id', '=', auth()->id())
+                ->find($data['company_id']);
 
             if (!$company) {
                 throw new \Exception('Company not found');
             }
         }
 
-        return $this->contactRepository->update($id, $data);
+        return $this->contactRepository
+            ->where('user_id', '=', auth()->id())
+            ->update($id, $data);
     }
 
+    /**
+     * SoftDelete pojedynczego kontaktu.
+     */
     public function deleteContact(int $id): bool
     {
-        return $this->contactRepository->delete($id);
+        return $this->contactRepository
+            ->where('user_id', '=', auth()->id())
+            ->delete($id);
+    }
+
+    /**
+     * Lista usuniętych kontaktów zalogowanego użytkownika.
+     */
+    public function getDeletedContacts(): Collection
+    {
+        return Contact::onlyTrashed()
+            ->where('user_id', '=', auth()->id())
+            ->with('company')
+            ->orderBy('deleted_at', 'desc')
+            ->get();
+    }
+
+    /**
+     * Masowe SoftDelete kontaktów należących do zalogowanego użytkownika.
+     */
+    public function bulkDeleteContacts(array $ids): int
+    {
+        $contacts = Contact::query()
+            ->where('user_id', '=', auth()->id())
+            ->whereIn('id', $ids)
+            ->get();
+
+        foreach ($contacts as $contact) {
+            $contact->delete();
+        }
+
+        return $contacts->count();
+    }
+
+    /**
+     * Przywrócenie usuniętego kontaktu.
+     */
+    public function restoreContact(int $id): ?Contact
+    {
+        $contact = Contact::onlyTrashed()
+            ->where('user_id', '=', auth()->id())
+            ->find($id);
+
+        if (!$contact) {
+            return null;
+        }
+
+        $contact->restore();
+
+        return $contact->fresh();
     }
 
     public function searchContacts(string $term): Collection

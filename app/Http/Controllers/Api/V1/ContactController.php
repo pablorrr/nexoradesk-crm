@@ -22,6 +22,7 @@ class ContactController extends Controller
     public function index(Request $request): JsonResponse
     {
         $contacts = $this->contactService->getAllContacts($request->all());
+
         return response()->json([
             'data' => ContactResource::collection($contacts->items()),
             'meta' => [
@@ -36,6 +37,7 @@ class ContactController extends Controller
     public function store(StoreContactRequest $request): JsonResponse
     {
         $contact = $this->contactService->createContact($request->validated());
+
         return response()->json([
             'data' => ContactResource::make($contact),
         ], 201);
@@ -44,9 +46,13 @@ class ContactController extends Controller
     public function show(int $id): JsonResponse
     {
         $contact = $this->contactService->getContactById($id, ['company']);
+
         if (!$contact) {
-            return response()->json(['message' => 'Contact not found'], 404);
+            return response()->json([
+                'message' => 'Contact not found',
+            ], 404);
         }
+
         return response()->json([
             'data' => ContactResource::make($contact),
         ]);
@@ -54,18 +60,81 @@ class ContactController extends Controller
 
     public function update(UpdateContactRequest $request, int $id): JsonResponse
     {
-        $contact = $this->contactService->updateContact($id, $request->validated());
+        $contact = $this->contactService->updateContact(
+            $id,
+            $request->validated()
+        );
+
         return response()->json([
             'data' => ContactResource::make($contact),
         ]);
     }
 
+    /**
+     * SoftDelete pojedynczego kontaktu.
+     */
     public function destroy(int $id): JsonResponse
     {
         $deleted = $this->contactService->deleteContact($id);
+
         if (!$deleted) {
-            return response()->json(['message' => 'Contact not found'], 404);
+            return response()->json([
+                'message' => 'Contact not found',
+            ], 404);
         }
-        return response()->json(['message' => 'Contact deleted successfully']);
+
+        return response()->json([
+            'message' => 'Contact deleted successfully',
+        ]);
+    }
+
+    /**
+     * Lista usuniętych kontaktów zalogowanego użytkownika.
+     */
+    public function deleted(): JsonResponse
+    {
+        $contacts = $this->contactService->getDeletedContacts();
+
+        return response()->json([
+            'data' => ContactResource::collection($contacts),
+        ]);
+    }
+
+    /**
+     * Masowe SoftDelete kontaktów.
+     */
+    public function bulkDestroy(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'ids' => ['required', 'array', 'min:1'],
+            'ids.*' => ['integer', 'distinct'],
+        ]);
+
+        $deletedCount = $this->contactService->bulkDeleteContacts(
+            $validated['ids']
+        );
+
+        return response()->json([
+            'message' => "Usunięto {$deletedCount} kontaktów.",
+            'deleted_count' => $deletedCount,
+        ]);
+    }
+
+    /**
+     * Przywrócenie usuniętego kontaktu.
+     */
+    public function restore(int $id): JsonResponse
+    {
+        $contact = $this->contactService->restoreContact($id);
+
+        if (!$contact) {
+            return response()->json([
+                'message' => 'Contact not found',
+            ], 404);
+        }
+
+        return response()->json([
+            'data' => ContactResource::make($contact),
+        ]);
     }
 }
