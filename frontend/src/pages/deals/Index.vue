@@ -659,11 +659,38 @@
 
             </div>
 
+
+            <!-- Delete confirmation modal -->
+
+            <ConfirmModal
+                v-model="showBulkDeleteModal"
+                title="Delete selected deals?"
+                :message="bulkDeleteModalMessage"
+                confirm-text="Delete"
+                cancel-text="Cancel"
+                type="danger"
+                @confirm="confirmBulkDelete"
+            />
+
+
+            <!-- Restore confirmation modal -->
+
+            <ConfirmModal
+                v-model="showRestoreModal"
+                title="Restore deal?"
+                :message="restoreModalMessage"
+                confirm-text="Restore"
+                cancel-text="Cancel"
+                type="restore"
+                @confirm="confirmRestore"
+            />
+
         </main>
 
     </div>
 
 </template>
+
 
 <script setup>
 
@@ -671,9 +698,13 @@ import { computed, onMounted, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 
 import Navigation from '../../components/Navigation.vue';
+import ConfirmModal from '../../components/ConfirmModal.vue';
+
 import { useDealsStore } from '../../stores/deals';
 
+
 const dealsStore = useDealsStore();
+
 
 const {
     deals,
@@ -681,89 +712,196 @@ const {
     loading
 } = storeToRefs(dealsStore);
 
+
 const activeView = ref('active');
 
 const selectedDealIds = ref([]);
 
+
+/*
+|--------------------------------------------------------------------------
+| Confirmation modal state
+|--------------------------------------------------------------------------
+*/
+
+const showBulkDeleteModal = ref(false);
+const showRestoreModal = ref(false);
+
+const restoreDealId = ref(null);
+
+const bulkDeleteModalMessage = ref('');
+const restoreModalMessage = ref('');
+
+
 const allDealsSelected = computed(() => {
+
     return (
         deals.value.length > 0 &&
         selectedDealIds.value.length === deals.value.length
     );
+
 });
 
+
 const someDealsSelected = computed(() => {
+
     return (
         selectedDealIds.value.length > 0 &&
         selectedDealIds.value.length < deals.value.length
     );
+
 });
 
+
 function toggleSelectAll() {
+
     if (allDealsSelected.value) {
+
         selectedDealIds.value = [];
+
         return;
+
     }
 
     selectedDealIds.value = deals.value.map(
         deal => deal.id
     );
+
 }
 
+
 function switchView(view) {
+
     activeView.value = view;
 
     selectedDealIds.value = [];
 
     if (view === 'deleted') {
+
         dealsStore.fetchDeletedDeals();
+
     } else {
+
         dealsStore.fetchDeals();
+
     }
+
 }
 
-async function bulkDelete() {
+
+/*
+|--------------------------------------------------------------------------
+| Bulk Delete
+|--------------------------------------------------------------------------
+*/
+
+function bulkDelete() {
+
     if (selectedDealIds.value.length === 0) {
         return;
     }
 
-    const confirmed = window.confirm(
-        `Are you sure you want to delete ${selectedDealIds.value.length} deals?`
-    );
+    const count = selectedDealIds.value.length;
 
-    if (!confirmed) {
+    bulkDeleteModalMessage.value =
+        `Are you sure you want to delete ${count} selected deal${count === 1 ? '' : 's'}?`;
+
+    showBulkDeleteModal.value = true;
+
+}
+
+
+async function confirmBulkDelete() {
+
+    const ids = [...selectedDealIds.value];
+
+    if (ids.length === 0) {
         return;
     }
 
-    await dealsStore.bulkDeleteDeals(
-        selectedDealIds.value
-    );
+    try {
 
-    selectedDealIds.value = [];
+        await dealsStore.bulkDeleteDeals(ids);
+
+        selectedDealIds.value = [];
+
+    } catch (error) {
+
+        console.error(
+            'Error bulk deleting deals:',
+            error
+        );
+
+    }
+
 }
 
-async function restoreDeal(id) {
-    const confirmed = window.confirm(
-        'Are you sure you want to restore this deal?'
+
+/*
+|--------------------------------------------------------------------------
+| Restore
+|--------------------------------------------------------------------------
+*/
+
+function restoreDeal(id) {
+
+    restoreDealId.value = id;
+
+    const deal = deletedDeals.value.find(
+        deal => deal.id === id
     );
 
-    if (!confirmed) {
+    const dealName = deal?.name || 'this deal';
+
+    restoreModalMessage.value =
+        `Are you sure you want to restore ${dealName}?`;
+
+    showRestoreModal.value = true;
+
+}
+
+
+async function confirmRestore() {
+
+    if (!restoreDealId.value) {
         return;
     }
 
-    await dealsStore.restoreDeal(id);
+    const id = restoreDealId.value;
+
+    try {
+
+        await dealsStore.restoreDeal(id);
+
+        restoreDealId.value = null;
+
+    } catch (error) {
+
+        console.error(
+            'Error restoring deal:',
+            error
+        );
+
+    }
+
 }
+
 
 function formatDate(date) {
+
     if (!date) {
         return '';
     }
 
     return new Date(date).toLocaleString();
+
 }
 
+
 onMounted(async () => {
+
     await dealsStore.fetchDeals();
+
 });
 
 </script>

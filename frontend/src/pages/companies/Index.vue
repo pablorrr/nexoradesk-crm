@@ -384,9 +384,7 @@
                             >
 
                                 <span v-if="company.website">
-
                                     {{ company.website }}
-
                                 </span>
 
                                 <span v-else>
@@ -432,9 +430,7 @@
                             >
 
                                 <span v-if="showDeleted">
-
                                     {{ formatDate(company.deleted_at) }}
-
                                 </span>
 
                                 <span v-else>
@@ -553,6 +549,45 @@
 
     </div>
 
+
+    <!-- Delete confirmation modal -->
+
+    <ConfirmModal
+        v-model="showDeleteModal"
+        title="Delete company?"
+        :message="deleteModalMessage"
+        confirm-text="Delete"
+        cancel-text="Cancel"
+        type="danger"
+        @confirm="confirmDelete"
+    />
+
+
+    <!-- Bulk delete confirmation modal -->
+
+    <ConfirmModal
+        v-model="showBulkDeleteModal"
+        title="Delete selected companies?"
+        :message="bulkDeleteModalMessage"
+        confirm-text="Delete"
+        cancel-text="Cancel"
+        type="danger"
+        @confirm="confirmBulkDelete"
+    />
+
+
+    <!-- Restore confirmation modal -->
+
+    <ConfirmModal
+        v-model="showRestoreModal"
+        title="Restore company?"
+        :message="restoreModalMessage"
+        confirm-text="Restore"
+        cancel-text="Cancel"
+        type="restore"
+        @confirm="confirmRestore"
+    />
+
 </template>
 
 
@@ -562,6 +597,7 @@ import { computed, onMounted, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 
 import Navigation from '../../components/Navigation.vue';
+import ConfirmModal from '../../components/ConfirmModal.vue';
 import { useCompaniesStore } from '../../stores/companies';
 
 
@@ -579,6 +615,33 @@ const showDeleted = ref(false);
 
 const selectedCompanyIds = ref([]);
 
+
+/*
+|--------------------------------------------------------------------------
+| Confirmation modal state
+|--------------------------------------------------------------------------
+*/
+
+const showDeleteModal = ref(false);
+const showBulkDeleteModal = ref(false);
+const showRestoreModal = ref(false);
+
+const companyIdToDelete = ref(null);
+const companyIdToRestore = ref(null);
+
+const deleteModalMessage = ref(
+    'The company will be moved to Deleted. You can restore it later.'
+);
+
+const bulkDeleteModalMessage = ref('');
+const restoreModalMessage = ref('');
+
+
+/*
+|--------------------------------------------------------------------------
+| Current companies
+|--------------------------------------------------------------------------
+*/
 
 const currentCompanies = computed(() => {
 
@@ -634,13 +697,13 @@ async function loadDeletedCompanies() {
 }
 
 
-async function switchToDeleted() {
+function switchToDeleted() {
 
     selectedCompanyIds.value = [];
 
     showDeleted.value = true;
 
-    await loadDeletedCompanies();
+    loadDeletedCompanies();
 
 }
 
@@ -688,23 +751,38 @@ function formatDate(date) {
 }
 
 
-async function deleteCompany(id) {
+/*
+|--------------------------------------------------------------------------
+| Single delete
+|--------------------------------------------------------------------------
+*/
 
-    if (
-        !confirm(
-            'Are you sure you want to delete this company?'
-        )
-    ) {
+function deleteCompany(id) {
+
+    companyIdToDelete.value = id;
+
+    showDeleteModal.value = true;
+
+}
+
+
+async function confirmDelete() {
+
+    if (!companyIdToDelete.value) {
         return;
     }
 
     try {
 
-        await companiesStore.deleteCompany(id);
+        await companiesStore.deleteCompany(
+            companyIdToDelete.value
+        );
 
         selectedCompanyIds.value = selectedCompanyIds.value.filter(
-            companyId => companyId !== id
+            companyId => companyId !== companyIdToDelete.value
         );
+
+        companyIdToDelete.value = null;
 
     } catch (error) {
 
@@ -718,7 +796,13 @@ async function deleteCompany(id) {
 }
 
 
-async function bulkDeleteCompanies() {
+/*
+|--------------------------------------------------------------------------
+| Bulk delete
+|--------------------------------------------------------------------------
+*/
+
+function bulkDeleteCompanies() {
 
     if (selectedCompanyIds.value.length === 0) {
         return;
@@ -726,11 +810,18 @@ async function bulkDeleteCompanies() {
 
     const count = selectedCompanyIds.value.length;
 
-    if (
-        !confirm(
-            `Are you sure you want to delete ${count} selected compan${count === 1 ? 'y' : 'ies'}?`
-        )
-    ) {
+    bulkDeleteModalMessage.value =
+        `You are about to move ${count} selected compan${count === 1 ? 'y' : 'ies'} to Deleted. ` +
+        'You can restore them later.';
+
+    showBulkDeleteModal.value = true;
+
+}
+
+
+async function confirmBulkDelete() {
+
+    if (selectedCompanyIds.value.length === 0) {
         return;
     }
 
@@ -754,11 +845,49 @@ async function bulkDeleteCompanies() {
 }
 
 
-async function restoreCompany(id) {
+/*
+|--------------------------------------------------------------------------
+| Restore
+|--------------------------------------------------------------------------
+*/
+
+/**
+ * Otwiera modal potwierdzenia przywrócenia firmy.
+ */
+function restoreCompany(id) {
+
+    companyIdToRestore.value = id;
+
+    const company = currentCompanies.value.find(
+        company => company.id === id
+    );
+
+    const companyName = company?.name || 'this company';
+
+    restoreModalMessage.value =
+        `Are you sure you want to restore ${companyName}?`;
+
+    showRestoreModal.value = true;
+
+}
+
+
+/**
+ * Wykonuje przywrócenie po potwierdzeniu.
+ */
+async function confirmRestore() {
+
+    if (!companyIdToRestore.value) {
+        return;
+    }
 
     try {
 
-        await companiesStore.restoreCompany(id);
+        await companiesStore.restoreCompany(
+            companyIdToRestore.value
+        );
+
+        companyIdToRestore.value = null;
 
     } catch (error) {
 

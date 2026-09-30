@@ -2,7 +2,7 @@
 
     <div class="min-h-screen bg-slate-50">
 
-        <Navigation/>
+        <Navigation />
 
         <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
 
@@ -42,7 +42,6 @@
                         transition
                         "
                     >
-
                         <span class="text-xl">
                             +
                         </span>
@@ -151,9 +150,7 @@
                     transition
                     "
                 >
-
                     Delete selected
-
                 </button>
 
             </div>
@@ -270,9 +267,10 @@
                                 class="py-10 text-center text-slate-500"
                             >
 
-                                {{ showDeleted
-                                ? 'No deleted tasks found'
-                                : 'No tasks found'
+                                {{
+                                    showDeleted
+                                        ? 'No deleted tasks found'
+                                        : 'No tasks found'
                                 }}
 
                             </td>
@@ -419,9 +417,7 @@
                                     truncate
                                     "
                                 >
-
                                     {{ statusLabel(task.status) }}
-
                                 </span>
 
                             </td>
@@ -444,9 +440,7 @@
                                     truncate
                                     "
                                 >
-
                                     {{ priorityLabel(task.priority) }}
-
                                 </span>
 
                             </td>
@@ -511,9 +505,7 @@
                                             transition
                                             "
                                         >
-
                                             View
-
                                         </router-link>
 
 
@@ -535,9 +527,7 @@
                                             transition
                                             "
                                         >
-
                                             Edit
-
                                         </router-link>
 
 
@@ -562,9 +552,7 @@
                                             transition
                                             "
                                         >
-
                                             Complete
-
                                         </button>
 
 
@@ -588,9 +576,7 @@
                                             transition
                                             "
                                         >
-
                                             Delete
-
                                         </button>
 
                                     </template>
@@ -618,9 +604,7 @@
                                             transition
                                             "
                                         >
-
                                             Restore
-
                                         </button>
 
                                     </template>
@@ -641,6 +625,45 @@
 
         </main>
 
+
+        <!-- Delete Modal -->
+
+        <ConfirmModal
+            v-model="showDeleteModal"
+            title="Delete task?"
+            :message="deleteModalMessage"
+            confirm-text="Delete"
+            cancel-text="Cancel"
+            type="danger"
+            @confirm="confirmDelete"
+        />
+
+
+        <!-- Bulk Delete Modal -->
+
+        <ConfirmModal
+            v-model="showBulkDeleteModal"
+            title="Delete selected tasks?"
+            :message="bulkDeleteModalMessage"
+            confirm-text="Delete"
+            cancel-text="Cancel"
+            type="danger"
+            @confirm="confirmBulkDelete"
+        />
+
+
+        <!-- Restore Modal -->
+
+        <ConfirmModal
+            v-model="showRestoreModal"
+            title="Restore task?"
+            :message="restoreModalMessage"
+            confirm-text="Restore"
+            cancel-text="Cancel"
+            type="restore"
+            @confirm="confirmRestore"
+        />
+
     </div>
 
 </template>
@@ -652,6 +675,8 @@ import { computed, onMounted, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 
 import Navigation from '../../components/Navigation.vue';
+import ConfirmModal from '../../components/ConfirmModal.vue';
+
 import { useTasksStore } from '../../stores/tasks';
 
 
@@ -668,6 +693,24 @@ const {
 const showDeleted = ref(false);
 
 const selectedTaskIds = ref([]);
+
+
+/*
+|--------------------------------------------------------------------------
+| Confirmation modal state
+|--------------------------------------------------------------------------
+*/
+
+const showDeleteModal = ref(false);
+const showBulkDeleteModal = ref(false);
+const showRestoreModal = ref(false);
+
+const taskIdToDelete = ref(null);
+const taskIdToRestore = ref(null);
+
+const deleteModalMessage = ref('');
+const bulkDeleteModalMessage = ref('');
+const restoreModalMessage = ref('');
 
 
 const currentTasks = computed(() => {
@@ -872,23 +915,48 @@ async function completeTask(id) {
 }
 
 
-async function deleteTask(id) {
+/*
+|--------------------------------------------------------------------------
+| Delete
+|--------------------------------------------------------------------------
+*/
 
-    if (
-        !confirm(
-            'Are you sure you want to delete this task?'
-        )
-    ) {
+function deleteTask(id) {
+
+    taskIdToDelete.value = id;
+
+    const task = currentTasks.value.find(
+        task => task.id === id
+    );
+
+    const taskTitle = task?.title || 'this task';
+
+    deleteModalMessage.value =
+        `Are you sure you want to delete ${taskTitle}?`;
+
+    showDeleteModal.value = true;
+
+}
+
+
+async function confirmDelete() {
+
+    if (!taskIdToDelete.value) {
         return;
     }
+
+    const id = taskIdToDelete.value;
 
     try {
 
         await tasksStore.deleteTask(id);
 
-        selectedTaskIds.value = selectedTaskIds.value.filter(
-            taskId => taskId !== id
-        );
+        selectedTaskIds.value =
+            selectedTaskIds.value.filter(
+                taskId => taskId !== id
+            );
+
+        taskIdToDelete.value = null;
 
     } catch (error) {
 
@@ -902,7 +970,13 @@ async function deleteTask(id) {
 }
 
 
-async function bulkDeleteTasks() {
+/*
+|--------------------------------------------------------------------------
+| Bulk Delete
+|--------------------------------------------------------------------------
+*/
+
+function bulkDeleteTasks() {
 
     if (selectedTaskIds.value.length === 0) {
         return;
@@ -910,19 +984,25 @@ async function bulkDeleteTasks() {
 
     const count = selectedTaskIds.value.length;
 
-    if (
-        !confirm(
-            `Are you sure you want to delete ${count} selected task${count === 1 ? '' : 's'}?`
-        )
-    ) {
+    bulkDeleteModalMessage.value =
+        `Are you sure you want to delete ${count} selected task${count === 1 ? '' : 's'}?`;
+
+    showBulkDeleteModal.value = true;
+
+}
+
+
+async function confirmBulkDelete() {
+
+    const ids = [...selectedTaskIds.value];
+
+    if (ids.length === 0) {
         return;
     }
 
     try {
 
-        await tasksStore.bulkDeleteTasks(
-            selectedTaskIds.value
-        );
+        await tasksStore.bulkDeleteTasks(ids);
 
         selectedTaskIds.value = [];
 
@@ -938,11 +1018,43 @@ async function bulkDeleteTasks() {
 }
 
 
-async function restoreTask(id) {
+/*
+|--------------------------------------------------------------------------
+| Restore
+|--------------------------------------------------------------------------
+*/
+
+function restoreTask(id) {
+
+    taskIdToRestore.value = id;
+
+    const task = currentTasks.value.find(
+        task => task.id === id
+    );
+
+    const taskTitle = task?.title || 'this task';
+
+    restoreModalMessage.value =
+        `Are you sure you want to restore ${taskTitle}?`;
+
+    showRestoreModal.value = true;
+
+}
+
+
+async function confirmRestore() {
+
+    if (!taskIdToRestore.value) {
+        return;
+    }
+
+    const id = taskIdToRestore.value;
 
     try {
 
         await tasksStore.restoreTask(id);
+
+        taskIdToRestore.value = null;
 
     } catch (error) {
 

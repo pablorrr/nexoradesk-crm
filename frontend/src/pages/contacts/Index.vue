@@ -318,9 +318,7 @@
                                         </p>
 
                                         <p class="text-xs text-slate-400">
-
                                             Contact
-
                                         </p>
 
                                     </div>
@@ -332,17 +330,13 @@
                             <!-- Email -->
 
                             <td class="px-6 py-5 text-sm text-slate-500">
-
                                 {{ contact.email }}
-
                             </td>
 
                             <!-- Phone -->
 
                             <td class="px-6 py-5 text-sm text-slate-500">
-
                                 {{ contact.phone || '-' }}
-
                             </td>
 
                             <!-- Company -->
@@ -360,9 +354,7 @@
                                         text-purple-700
                                     "
                                 >
-
                                     {{ contact.company?.name || 'No company' }}
-
                                 </span>
 
                             </td>
@@ -373,9 +365,7 @@
                                 v-if="viewMode === 'deleted'"
                                 class="px-6 py-5 text-sm text-slate-500"
                             >
-
                                 {{ formatDate(contact.deleted_at) }}
-
                             </td>
 
                             <!-- Actions -->
@@ -400,9 +390,7 @@
                                                 transition
                                             "
                                         >
-
                                             View
-
                                         </router-link>
 
                                         <button
@@ -420,9 +408,7 @@
                                                 transition
                                             "
                                         >
-
                                             Delete
-
                                         </button>
 
                                     </div>
@@ -446,9 +432,7 @@
                                             transition
                                         "
                                     >
-
                                         Restore
-
                                     </button>
 
                                 </template>
@@ -468,6 +452,43 @@
         </main>
 
     </div>
+
+    <!-- Delete contact -->
+
+    <ConfirmModal
+        v-model="showDeleteModal"
+        title="Delete contact?"
+        :message="deleteModalMessage"
+        confirm-text="Delete"
+        cancel-text="Cancel"
+        type="danger"
+        @confirm="confirmDelete"
+    />
+
+    <!-- Bulk delete contacts -->
+
+    <ConfirmModal
+        v-model="showBulkDeleteModal"
+        title="Delete selected contacts?"
+        :message="bulkDeleteModalMessage"
+        confirm-text="Delete"
+        cancel-text="Cancel"
+        type="danger"
+        @confirm="confirmBulkDelete"
+    />
+
+    <!-- Restore contact -->
+
+    <ConfirmModal
+        v-model="showRestoreModal"
+        title="Restore contact?"
+        :message="restoreModalMessage"
+        confirm-text="Restore"
+        cancel-text="Cancel"
+        type="restore"
+        @confirm="confirmRestore"
+    />
+
 </template>
 
 <script setup>
@@ -477,6 +498,7 @@ import { storeToRefs } from 'pinia';
 
 import { useContactsStore } from '../../stores/contacts';
 import Navigation from '../../components/Navigation.vue';
+import ConfirmModal from '../../components/ConfirmModal.vue';
 
 const contactsStore = useContactsStore();
 
@@ -489,6 +511,17 @@ const {
 const viewMode = ref('active');
 
 const selectedContactIds = ref([]);
+
+const showDeleteModal = ref(false);
+const showBulkDeleteModal = ref(false);
+const showRestoreModal = ref(false);
+
+const contactIdToDelete = ref(null);
+const contactIdToRestore = ref(null);
+
+const deleteModalMessage = ref('');
+const bulkDeleteModalMessage = ref('');
+const restoreModalMessage = ref('');
 
 const currentContacts = computed(() => {
     return viewMode.value === 'active'
@@ -529,44 +562,109 @@ function toggleSelectAll(event) {
     }
 }
 
-async function deleteContact(id) {
-    if (!confirm('Are you sure you want to delete this contact?')) {
+/**
+ * Otwiera modal usuwania pojedynczego kontaktu.
+ */
+function deleteContact(id) {
+    contactIdToDelete.value = id;
+
+    const contact = currentContacts.value.find(
+        contact => contact.id === id
+    );
+
+    const contactName = contact
+        ? `${contact.first_name} ${contact.last_name}`.trim()
+        : 'this contact';
+
+    deleteModalMessage.value =
+        `Are you sure you want to delete ${contactName}?`;
+
+    showDeleteModal.value = true;
+}
+
+/**
+ * Wykonuje usunięcie po potwierdzeniu.
+ */
+async function confirmDelete() {
+    if (!contactIdToDelete.value) {
         return;
     }
+
+    const id = contactIdToDelete.value;
 
     await contactsStore.deleteContact(id);
 
     selectedContactIds.value = selectedContactIds.value.filter(
         contactId => contactId !== id
     );
+
+    contactIdToDelete.value = null;
 }
 
-async function bulkDelete() {
+/**
+ * Otwiera modal masowego usuwania.
+ */
+function bulkDelete() {
     if (selectedContactIds.value.length === 0) {
         return;
     }
 
-    if (
-        !confirm(
-            `Are you sure you want to delete ${selectedContactIds.value.length} selected contacts?`
-        )
-    ) {
+    const count = selectedContactIds.value.length;
+
+    bulkDeleteModalMessage.value =
+        `Are you sure you want to delete ${count} selected contact${count === 1 ? '' : 's'}?`;
+
+    showBulkDeleteModal.value = true;
+}
+
+/**
+ * Wykonuje masowe usunięcie po potwierdzeniu.
+ */
+async function confirmBulkDelete() {
+    const ids = [...selectedContactIds.value];
+
+    if (ids.length === 0) {
         return;
     }
-
-    const ids = [...selectedContactIds.value];
 
     await contactsStore.bulkDeleteContacts(ids);
 
     selectedContactIds.value = [];
 }
 
-async function restoreContact(id) {
-    if (!confirm('Are you sure you want to restore this contact?')) {
+/**
+ * Otwiera modal przywracania kontaktu.
+ */
+function restoreContact(id) {
+    contactIdToRestore.value = id;
+
+    const contact = currentContacts.value.find(
+        contact => contact.id === id
+    );
+
+    const contactName = contact
+        ? `${contact.first_name} ${contact.last_name}`.trim()
+        : 'this contact';
+
+    restoreModalMessage.value =
+        `Are you sure you want to restore ${contactName}?`;
+
+    showRestoreModal.value = true;
+}
+
+/**
+ * Wykonuje przywrócenie po potwierdzeniu.
+ */
+async function confirmRestore() {
+    if (!contactIdToRestore.value) {
         return;
     }
 
+    const id = contactIdToRestore.value;
+
     await contactsStore.restoreContact(id);
+
+    contactIdToRestore.value = null;
 }
 
 function formatDate(date) {
