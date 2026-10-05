@@ -12,13 +12,16 @@ class ContactService
 {
     private ContactRepository $contactRepository;
     private CompanyRepository $companyRepository;
+    private ActivityService $activityService;
 
     public function __construct(
         ContactRepository $contactRepository,
-        CompanyRepository $companyRepository
+        CompanyRepository $companyRepository,
+        ActivityService $activityService
     ) {
         $this->contactRepository = $contactRepository;
         $this->companyRepository = $companyRepository;
+        $this->activityService = $activityService;
     }
 
     public function getAllContacts(array $filters = []): LengthAwarePaginator
@@ -73,7 +76,15 @@ class ContactService
         // Przypisanie kontaktu do aktualnie zalogowanego użytkownika.
         $data['user_id'] = auth()->id();
 
-        return $this->contactRepository->create($data);
+        $contact = $this->contactRepository->create($data);
+
+        $this->activityService->log(
+            $contact,
+            'created',
+            "Contact {$contact->first_name} {$contact->last_name} was created."
+        );
+
+        return $contact;
     }
 
     public function updateContact(int $id, array $data): Contact
@@ -88,9 +99,29 @@ class ContactService
             }
         }
 
-        return $this->contactRepository
+        $contact = $this->contactRepository
+            ->where('user_id', '=', auth()->id())
+            ->find($id);
+
+        if (!$contact) {
+            abort(404);
+        }
+
+        $oldValues = $contact->only(array_keys($data));
+
+        $contact = $this->contactRepository
             ->where('user_id', '=', auth()->id())
             ->update($id, $data);
+
+        $this->activityService->log(
+            $contact,
+            'updated',
+            "Contact {$contact->first_name} {$contact->last_name} was updated.",
+            json_encode($oldValues),
+            json_encode($data)
+        );
+
+        return $contact;
     }
 
     /**
@@ -98,9 +129,25 @@ class ContactService
      */
     public function deleteContact(int $id): bool
     {
-        return $this->contactRepository
+        $contact = Contact::query()
             ->where('user_id', '=', auth()->id())
-            ->delete($id);
+            ->find($id);
+
+        if (!$contact) {
+            return false;
+        }
+
+        $deleted = $contact->delete();
+
+        if ($deleted) {
+            $this->activityService->log(
+                $contact,
+                'deleted',
+                "Contact {$contact->first_name} {$contact->last_name} was deleted."
+            );
+        }
+
+        return $deleted;
     }
 
     /**
@@ -127,6 +174,12 @@ class ContactService
 
         foreach ($contacts as $contact) {
             $contact->delete();
+
+            $this->activityService->log(
+                $contact,
+                'deleted',
+                "Contact {$contact->first_name} {$contact->last_name} was deleted."
+            );
         }
 
         return $contacts->count();
@@ -147,7 +200,15 @@ class ContactService
 
         $contact->restore();
 
-        return $contact->fresh();
+        $contact = $contact->fresh();
+
+        $this->activityService->log(
+            $contact,
+            'restored',
+            "Contact {$contact->first_name} {$contact->last_name} was restored."
+        );
+
+        return $contact;
     }
 
     public function searchContacts(string $term): Collection

@@ -71,5 +71,8 @@ class DatabaseSeeder extends Seeder
                 'created_by' => $user->id,
             ]);
         }
+        $this->call([
+            ActivitySeeder::class,
+        ]);
     }
 }

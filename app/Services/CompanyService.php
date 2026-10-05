@@ -11,9 +11,14 @@ class CompanyService
 {
     private CompanyRepository $companyRepository;
 
-    public function __construct(CompanyRepository $companyRepository)
-    {
+    private ActivityService $activityService;
+
+    public function __construct(
+        CompanyRepository $companyRepository,
+        ActivityService $activityService
+    ) {
         $this->companyRepository = $companyRepository;
+        $this->activityService = $activityService;
     }
 
     public function getAllCompanies(array $filters = []): LengthAwarePaginator
@@ -54,16 +59,44 @@ class CompanyService
     {
         $data['user_id'] = auth()->id();
 
-        return $this->companyRepository->create($data);
+        $company = $this->companyRepository->create($data);
+
+        $this->activityService->log(
+            $company,
+            'created',
+            "Company {$company->name} was created."
+        );
+
+        return $company;
     }
 
     public function updateCompany(
         int $id,
         array $data
     ): Company {
-        return $this->companyRepository
+        $company = $this->companyRepository
+            ->where('user_id', '=', auth()->id())
+            ->find($id);
+
+        if (!$company) {
+            abort(404);
+        }
+
+        $oldValues = $company->only(array_keys($data));
+
+        $company = $this->companyRepository
             ->where('user_id', '=', auth()->id())
             ->update($id, $data);
+
+        $this->activityService->log(
+            $company,
+            'updated',
+            "Company {$company->name} was updated.",
+            json_encode($oldValues),
+            json_encode($data)
+        );
+
+        return $company;
     }
 
     /**
@@ -71,9 +104,25 @@ class CompanyService
      */
     public function deleteCompany(int $id): bool
     {
-        return $this->companyRepository
+        $company = Company::query()
             ->where('user_id', '=', auth()->id())
-            ->delete($id);
+            ->find($id);
+
+        if (!$company) {
+            return false;
+        }
+
+        $deleted = $company->delete();
+
+        if ($deleted) {
+            $this->activityService->log(
+                $company,
+                'deleted',
+                "Company {$company->name} was deleted."
+            );
+        }
+
+        return $deleted;
     }
 
     /**
@@ -99,6 +148,12 @@ class CompanyService
 
         foreach ($companies as $company) {
             $company->delete();
+
+            $this->activityService->log(
+                $company,
+                'deleted',
+                "Company {$company->name} was deleted."
+            );
         }
 
         return $companies->count();
@@ -119,7 +174,15 @@ class CompanyService
 
         $company->restore();
 
-        return $company->fresh();
+        $company = $company->fresh();
+
+        $this->activityService->log(
+            $company,
+            'restored',
+            "Company {$company->name} was restored."
+        );
+
+        return $company;
     }
 
     public function searchCompanies(string $term): Collection

@@ -116,6 +116,17 @@ Route::prefix('v1')->group(function () {
         'complete'
     ])->middleware('auth:sanctum');
 
+    // Activities routes
+    Route::get('/activities', [
+        App\Http\Controllers\Api\V1\ActivityController::class,
+        'index'
+    ])->middleware('auth:sanctum');
+
+    Route::get('/activities/{id}', [
+        App\Http\Controllers\Api\V1\ActivityController::class,
+        'show'
+    ])->middleware('auth:sanctum');
+
     // Search route
     Route::get('/search', [
         App\Http\Controllers\Api\V1\SearchController::class,

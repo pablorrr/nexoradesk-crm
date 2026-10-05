@@ -4,9 +4,7 @@
 
         <Navigation />
 
-
         <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-
 
             <!-- Header -->
 
@@ -26,7 +24,6 @@
 
                     </div>
 
-
                     <div class="hidden md:block glass rounded-2xl px-5 py-3">
 
                         <p class="text-sm text-slate-500">
@@ -39,17 +36,14 @@
 
                     </div>
 
-
                 </div>
 
             </div>
 
 
-
             <!-- KPI Cards -->
 
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
 
                 <!-- Contacts -->
 
@@ -64,7 +58,6 @@
                     </p>
 
                 </div>
-
 
 
                 <!-- Companies -->
@@ -82,7 +75,6 @@
                 </div>
 
 
-
                 <!-- Deals -->
 
                 <div class="crm-card p-6 group animate-fade-up">
@@ -96,7 +88,6 @@
                     </p>
 
                 </div>
-
 
 
                 <!-- Tasks -->
@@ -114,7 +105,6 @@
                 </div>
 
             </div>
-
 
 
             <!-- Premium Banner -->
@@ -137,7 +127,6 @@
                     Upgrade to Premium CRM
                 </h2>
 
-
                 <p class="mt-3 text-indigo-100 max-w-xl">
                     Unlock employee chat, advanced analytics,
                     automation and collaboration tools.
@@ -146,13 +135,36 @@
             </div>
 
 
+            <!-- Recent Activity -->
+
+            <section class="mt-10 animate-fade-up">
+
+                <div class="mb-5">
+
+                    <h2 class="text-2xl font-bold text-slate-900">
+                        Recent Activity
+                    </h2>
+
+                    <p class="mt-1 text-sm text-slate-500">
+                        Latest activity across your CRM.
+                    </p>
+
+                </div>
+
+                <div class="crm-card p-6">
+
+                    <ActivityTimeline />
+
+                </div>
+
+            </section>
+
+
         </main>
 
     </div>
 
-
 </template>
-
 
 
 <script setup>
@@ -161,11 +173,12 @@ import { ref, onMounted } from 'vue';
 
 import Navigation from '../components/Navigation.vue';
 
+import ActivityTimeline from '../components/ActivityTimeline.vue';
+
 import { useContactsStore } from '../stores/contacts';
 import { useCompaniesStore } from '../stores/companies';
 import { useDealsStore } from '../stores/deals';
 import { useTasksStore } from '../stores/tasks';
-
 
 
 const contactsStore = useContactsStore();
@@ -175,7 +188,6 @@ const companiesStore = useCompaniesStore();
 const dealsStore = useDealsStore();
 
 const tasksStore = useTasksStore();
-
 
 
 const stats = ref({
@@ -191,9 +203,7 @@ const stats = ref({
 });
 
 
-
 onMounted(async () => {
-
 
     try {
 
@@ -210,7 +220,6 @@ onMounted(async () => {
         );
 
     }
-
 
 
     try {
@@ -230,7 +239,6 @@ onMounted(async () => {
     }
 
 
-
     try {
 
         await dealsStore.fetchDeals();
@@ -248,7 +256,6 @@ onMounted(async () => {
     }
 
 
-
     try {
 
         await tasksStore.fetchTasks();
@@ -264,7 +271,6 @@ onMounted(async () => {
         );
 
     }
-
 
 });
 

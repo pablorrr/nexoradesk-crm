@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Auth;
 class TaskService
 {
     public function __construct(
-        protected TaskRepository $taskRepository
+        protected TaskRepository $taskRepository,
+        protected ActivityService $activityService
     ) {
     }
 
@@ -49,7 +50,15 @@ class TaskService
         $data['user_id'] = $userId;
         $data['created_by'] = $userId;
 
-        return $this->taskRepository->create($data);
+        $task = $this->taskRepository->create($data);
+
+        $this->activityService->log(
+            $task,
+            'created',
+            "Task {$task->title} was created."
+        );
+
+        return $task;
     }
 
     public function update(int $id, array $data): Task
@@ -64,7 +73,19 @@ class TaskService
 
         unset($data['user_id'], $data['created_by']);
 
-        return $this->taskRepository->update($id, $data);
+        $oldValues = $task->only(array_keys($data));
+
+        $task = $this->taskRepository->update($id, $data);
+
+        $this->activityService->log(
+            $task,
+            'updated',
+            "Task {$task->title} was updated.",
+            json_encode($oldValues),
+            json_encode($data)
+        );
+
+        return $task;
     }
 
     public function delete(int $id): bool
@@ -77,7 +98,17 @@ class TaskService
             abort(404);
         }
 
-        return $this->taskRepository->delete($id);
+        $deleted = $this->taskRepository->delete($id);
+
+        if ($deleted) {
+            $this->activityService->log(
+                $task,
+                'deleted',
+                "Task {$task->title} was deleted."
+            );
+        }
+
+        return $deleted;
     }
 
     /**
@@ -92,6 +123,12 @@ class TaskService
 
         foreach ($tasks as $task) {
             $task->delete();
+
+            $this->activityService->log(
+                $task,
+                'deleted',
+                "Task {$task->title} was deleted."
+            );
         }
 
         return $tasks->count();
@@ -109,7 +146,15 @@ class TaskService
 
         $task->restore();
 
-        return $task->fresh();
+        $task = $task->fresh();
+
+        $this->activityService->log(
+            $task,
+            'restored',
+            "Task {$task->title} was restored."
+        );
+
+        return $task;
     }
 
     public function complete(int $id): Task
@@ -127,6 +172,14 @@ class TaskService
             'completed_at' => now(),
         ]);
 
-        return $task->fresh();
+        $task = $task->fresh();
+
+        $this->activityService->log(
+            $task,
+            'completed',
+            "Task {$task->title} was completed."
+        );
+
+        return $task;
     }
 }
