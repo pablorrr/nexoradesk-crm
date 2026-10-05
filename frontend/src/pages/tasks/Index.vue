@@ -678,9 +678,12 @@ import Navigation from '../../components/Navigation.vue';
 import ConfirmModal from '../../components/ConfirmModal.vue';
 
 import { useTasksStore } from '../../stores/tasks';
+import { useToastStore } from '../../stores/toast';
 
 
 const tasksStore = useTasksStore();
+
+const toast = useToastStore();
 
 
 const {
@@ -742,9 +745,22 @@ const someTasksSelected = computed(() => {
 });
 
 
-onMounted(() => {
+onMounted(async () => {
 
-    tasksStore.fetchTasks();
+    try {
+
+        await tasksStore.fetchTasks();
+
+    } catch (error) {
+
+        console.error(
+            'Error loading tasks:',
+            error
+        );
+
+        toast.error('Failed to load tasks.');
+
+    }
 
 });
 
@@ -761,6 +777,8 @@ async function loadDeletedTasks() {
             'Error loading deleted tasks:',
             error
         );
+
+        toast.error('Failed to load deleted tasks.');
 
     }
 
@@ -903,12 +921,16 @@ async function completeTask(id) {
 
         await tasksStore.completeTask(id);
 
+        toast.success('Task completed successfully.');
+
     } catch (error) {
 
         console.error(
             'Error completing task:',
             error
         );
+
+        toast.error('Failed to complete task.');
 
     }
 
@@ -958,12 +980,16 @@ async function confirmDelete() {
 
         taskIdToDelete.value = null;
 
+        toast.success('Task deleted successfully.');
+
     } catch (error) {
 
         console.error(
             'Error deleting task:',
             error
         );
+
+        toast.error('Failed to delete task.');
 
     }
 
@@ -1006,12 +1032,18 @@ async function confirmBulkDelete() {
 
         selectedTaskIds.value = [];
 
+        toast.success(
+            `${ids.length} ${ids.length === 1 ? 'task' : 'tasks'} deleted successfully.`
+        );
+
     } catch (error) {
 
         console.error(
             'Error bulk deleting tasks:',
             error
         );
+
+        toast.error('Failed to delete selected tasks.');
 
     }
 
@@ -1056,12 +1088,16 @@ async function confirmRestore() {
 
         taskIdToRestore.value = null;
 
+        toast.success('Task restored successfully.');
+
     } catch (error) {
 
         console.error(
             'Error restoring task:',
             error
         );
+
+        toast.error('Failed to restore task.');
 
     }
 

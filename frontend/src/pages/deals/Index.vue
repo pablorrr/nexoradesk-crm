@@ -659,7 +659,6 @@
 
             </div>
 
-
             <!-- Delete confirmation modal -->
 
             <ConfirmModal
@@ -671,7 +670,6 @@
                 type="danger"
                 @confirm="confirmBulkDelete"
             />
-
 
             <!-- Restore confirmation modal -->
 
@@ -691,7 +689,6 @@
 
 </template>
 
-
 <script setup>
 
 import { computed, onMounted, ref } from 'vue';
@@ -701,10 +698,10 @@ import Navigation from '../../components/Navigation.vue';
 import ConfirmModal from '../../components/ConfirmModal.vue';
 
 import { useDealsStore } from '../../stores/deals';
-
+import { useToastStore } from '../../stores/toast';
 
 const dealsStore = useDealsStore();
-
+const toast = useToastStore();
 
 const {
     deals,
@@ -712,11 +709,9 @@ const {
     loading
 } = storeToRefs(dealsStore);
 
-
 const activeView = ref('active');
 
 const selectedDealIds = ref([]);
-
 
 /*
 |--------------------------------------------------------------------------
@@ -732,7 +727,6 @@ const restoreDealId = ref(null);
 const bulkDeleteModalMessage = ref('');
 const restoreModalMessage = ref('');
 
-
 const allDealsSelected = computed(() => {
 
     return (
@@ -742,7 +736,6 @@ const allDealsSelected = computed(() => {
 
 });
 
-
 const someDealsSelected = computed(() => {
 
     return (
@@ -751,7 +744,6 @@ const someDealsSelected = computed(() => {
     );
 
 });
-
 
 function toggleSelectAll() {
 
@@ -769,25 +761,40 @@ function toggleSelectAll() {
 
 }
 
-
-function switchView(view) {
+async function switchView(view) {
 
     activeView.value = view;
 
     selectedDealIds.value = [];
 
-    if (view === 'deleted') {
+    try {
 
-        dealsStore.fetchDeletedDeals();
+        if (view === 'deleted') {
 
-    } else {
+            await dealsStore.fetchDeletedDeals();
 
-        dealsStore.fetchDeals();
+        } else {
+
+            await dealsStore.fetchDeals();
+
+        }
+
+    } catch (error) {
+
+        console.error(
+            `Error loading ${view} deals:`,
+            error
+        );
+
+        toast.error(
+            view === 'deleted'
+                ? 'Failed to load deleted deals.'
+                : 'Failed to load deals.'
+        );
 
     }
 
 }
-
 
 /*
 |--------------------------------------------------------------------------
@@ -810,7 +817,6 @@ function bulkDelete() {
 
 }
 
-
 async function confirmBulkDelete() {
 
     const ids = [...selectedDealIds.value];
@@ -821,7 +827,17 @@ async function confirmBulkDelete() {
 
     try {
 
+        const count = ids.length;
+
         await dealsStore.bulkDeleteDeals(ids);
+
+        toast.success(
+            `${count} ${
+                count === 1
+                    ? 'deal'
+                    : 'deals'
+            } deleted successfully.`
+        );
 
         selectedDealIds.value = [];
 
@@ -832,10 +848,11 @@ async function confirmBulkDelete() {
             error
         );
 
+        toast.error('Failed to delete selected deals.');
+
     }
 
 }
-
 
 /*
 |--------------------------------------------------------------------------
@@ -860,7 +877,6 @@ function restoreDeal(id) {
 
 }
 
-
 async function confirmRestore() {
 
     if (!restoreDealId.value) {
@@ -873,6 +889,8 @@ async function confirmRestore() {
 
         await dealsStore.restoreDeal(id);
 
+        toast.success('Deal restored successfully.');
+
         restoreDealId.value = null;
 
     } catch (error) {
@@ -882,10 +900,11 @@ async function confirmRestore() {
             error
         );
 
+        toast.error('Failed to restore deal.');
+
     }
 
 }
-
 
 function formatDate(date) {
 
@@ -897,10 +916,22 @@ function formatDate(date) {
 
 }
 
-
 onMounted(async () => {
 
-    await dealsStore.fetchDeals();
+    try {
+
+        await dealsStore.fetchDeals();
+
+    } catch (error) {
+
+        console.error(
+            'Error loading deals:',
+            error
+        );
+
+        toast.error('Failed to load deals.');
+
+    }
 
 });
 

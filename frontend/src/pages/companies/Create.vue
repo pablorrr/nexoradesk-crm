@@ -46,6 +46,7 @@
 
             </div>
 
+
             <!-- Form -->
 
             <form
@@ -114,6 +115,7 @@
 
                             </div>
 
+
                             <!-- Email / Phone -->
 
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -144,6 +146,7 @@
 
                                 </div>
 
+
                                 <!-- Phone -->
 
                                 <div>
@@ -171,6 +174,7 @@
                                 </div>
 
                             </div>
+
 
                             <!-- Website -->
 
@@ -212,6 +216,7 @@
 
                             </div>
 
+
                             <!-- Industry -->
 
                             <div>
@@ -240,6 +245,7 @@
 
                             </div>
 
+
                             <!-- Address -->
 
                             <div>
@@ -261,10 +267,12 @@
                                         focus:ring-indigo-500
                                         px-4
                                         py-3
+                                        transition
                                     "
                                 />
 
                             </div>
+
 
                             <!-- City / State / Postal Code -->
 
@@ -296,6 +304,7 @@
 
                                 </div>
 
+
                                 <!-- State -->
 
                                 <div>
@@ -321,6 +330,7 @@
                                     />
 
                                 </div>
+
 
                                 <!-- Postal Code -->
 
@@ -350,6 +360,7 @@
 
                             </div>
 
+
                             <!-- Country -->
 
                             <div>
@@ -375,6 +386,7 @@
                                 />
 
                             </div>
+
 
                             <!-- Description -->
 
@@ -407,6 +419,7 @@
                     </div>
 
                 </div>
+
 
                 <!-- Save Button -->
 
@@ -444,16 +457,23 @@
     </div>
 </template>
 
+
 <script setup>
 
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
+
 import { useCompaniesStore } from '../../stores/companies';
+import { useToastStore } from '../../stores/toast';
+
 import Navigation from '../../components/Navigation.vue';
+
 
 const router = useRouter();
 
 const companiesStore = useCompaniesStore();
+const toast = useToastStore();
+
 
 const form = ref({
 
@@ -471,9 +491,11 @@ const form = ref({
 
 });
 
+
 const loading = ref(false);
 
 const websiteError = ref('');
+
 
 function validateWebsite() {
 
@@ -487,7 +509,9 @@ function validateWebsite() {
     const urlPattern = /^https?:\/\/.+/i;
 
     if (!urlPattern.test(website)) {
-        websiteError.value = 'Please enter a valid URL starting with http:// or https://.';
+        websiteError.value =
+            'Please enter a valid URL starting with http:// or https://.';
+
         return false;
     }
 
@@ -496,13 +520,17 @@ function validateWebsite() {
         const url = new URL(website);
 
         if (!url.hostname) {
-            websiteError.value = 'Please enter a valid website address.';
+            websiteError.value =
+                'Please enter a valid website address.';
+
             return false;
         }
 
     } catch {
 
-        websiteError.value = 'Please enter a valid website address.';
+        websiteError.value =
+            'Please enter a valid website address.';
+
         return false;
 
     }
@@ -511,6 +539,7 @@ function validateWebsite() {
 
     return true;
 }
+
 
 async function handleSubmit() {
 
@@ -524,6 +553,8 @@ async function handleSubmit() {
 
         await companiesStore.createCompany(form.value);
 
+        toast.success('Company created successfully.');
+
         router.push('/companies');
 
     } catch (error) {
@@ -532,6 +563,8 @@ async function handleSubmit() {
             'Error creating company:',
             error.response?.data || error
         );
+
+        toast.error('Failed to create company.');
 
     } finally {
 

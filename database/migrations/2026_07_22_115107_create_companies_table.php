@@ -9,7 +9,7 @@ return new class extends Migration
     /**
      * Run the migrations.
      *
-     * todo:zrobic soft deletes w innych kolumnach i sprawdzic c zym  jest
+
      */
     public function up(): void
     {

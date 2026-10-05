@@ -185,13 +185,13 @@
                                     :disabled="currentCompanies.length === 0"
                                     @change="toggleSelectAll"
                                     class="
-                                    h-4
-                                    w-4
-                                    rounded
-                                    border-slate-300
-                                    text-indigo-600
-                                    focus:ring-indigo-500
-                                    "
+                                        h-4
+                                        w-4
+                                        rounded
+                                        border-slate-300
+                                        text-indigo-600
+                                        focus:ring-indigo-500
+                                        "
                                     aria-label="Select all companies"
                                 >
 
@@ -294,12 +294,12 @@
                             v-for="company in currentCompanies"
                             :key="company.id"
                             class="
-                            border-b
-                            border-slate-100
-                            hover:bg-slate-50
-                            transition
-                            group
-                            "
+                                border-b
+                                border-slate-100
+                                hover:bg-slate-50
+                                transition
+                                group
+                                "
                         >
 
                             <!-- Select -->
@@ -314,13 +314,13 @@
                                     :value="company.id"
                                     v-model="selectedCompanyIds"
                                     class="
-                                    h-4
-                                    w-4
-                                    rounded
-                                    border-slate-300
-                                    text-indigo-600
-                                    focus:ring-indigo-500
-                                    "
+                                        h-4
+                                        w-4
+                                        rounded
+                                        border-slate-300
+                                        text-indigo-600
+                                        focus:ring-indigo-500
+                                        "
                                     :aria-label="`Select company ${company.name}`"
                                 >
 
@@ -335,16 +335,16 @@
 
                                     <div
                                         class="
-                                        h-10
-                                        w-10
-                                        rounded-xl
-                                        bg-indigo-100
-                                        flex
-                                        items-center
-                                        justify-center
-                                        text-indigo-600
-                                        font-bold
-                                        "
+                                            h-10
+                                            w-10
+                                            rounded-xl
+                                            bg-indigo-100
+                                            flex
+                                            items-center
+                                            justify-center
+                                            text-indigo-600
+                                            font-bold
+                                            "
                                     >
 
                                         {{ company.name?.charAt(0)?.toUpperCase() || '?' }}
@@ -355,10 +355,10 @@
 
                                         <p
                                             class="
-                                            text-sm
-                                            font-semibold
-                                            text-slate-900
-                                            "
+                                                text-sm
+                                                font-semibold
+                                                text-slate-900
+                                                "
                                         >
 
                                             {{ company.name }}
@@ -376,20 +376,20 @@
 
                             <td
                                 class="
-                                px-6
-                                py-5
-                                text-sm
-                                text-slate-500
-                                "
+                                    px-6
+                                    py-5
+                                    text-sm
+                                    text-slate-500
+                                    "
                             >
 
-                                <span v-if="company.website">
-                                    {{ company.website }}
-                                </span>
+                                    <span v-if="company.website">
+                                        {{ company.website }}
+                                    </span>
 
                                 <span v-else>
-                                    -
-                                </span>
+                                        -
+                                    </span>
 
                             </td>
 
@@ -398,22 +398,22 @@
 
                             <td class="px-6 py-5">
 
-                                <span
-                                    class="
-                                    inline-flex
-                                    rounded-full
-                                    bg-purple-100
-                                    px-3
-                                    py-1
-                                    text-xs
-                                    font-medium
-                                    text-purple-700
-                                    "
-                                >
+                                    <span
+                                        class="
+                                        inline-flex
+                                        rounded-full
+                                        bg-purple-100
+                                        px-3
+                                        py-1
+                                        text-xs
+                                        font-medium
+                                        text-purple-700
+                                        "
+                                    >
 
-                                    {{ company.industry || 'Other' }}
+                                        {{ company.industry || 'Other' }}
 
-                                </span>
+                                    </span>
 
                             </td>
 
@@ -422,20 +422,20 @@
 
                             <td
                                 class="
-                                px-6
-                                py-5
-                                text-sm
-                                text-slate-500
-                                "
+                                    px-6
+                                    py-5
+                                    text-sm
+                                    text-slate-500
+                                    "
                             >
 
-                                <span v-if="showDeleted">
-                                    {{ formatDate(company.deleted_at) }}
-                                </span>
+                                    <span v-if="showDeleted">
+                                        {{ formatDate(company.deleted_at) }}
+                                    </span>
 
                                 <span v-else>
-                                    -
-                                </span>
+                                        -
+                                    </span>
 
                             </td>
 
@@ -444,10 +444,10 @@
 
                             <td
                                 class="
-                                px-6
-                                py-5
-                                text-right
-                                "
+                                    px-6
+                                    py-5
+                                    text-right
+                                    "
                             >
 
                                 <div class="flex items-center justify-end gap-2">
@@ -459,18 +459,18 @@
                                         <router-link
                                             :to="`/companies/${company.id}`"
                                             class="
-                                            inline-flex
-                                            rounded-xl
-                                            bg-indigo-50
-                                            px-4
-                                            py-2
-                                            text-sm
-                                            font-medium
-                                            text-indigo-600
-                                            hover:bg-indigo-600
-                                            hover:text-white
-                                            transition
-                                            "
+                                                inline-flex
+                                                rounded-xl
+                                                bg-indigo-50
+                                                px-4
+                                                py-2
+                                                text-sm
+                                                font-medium
+                                                text-indigo-600
+                                                hover:bg-indigo-600
+                                                hover:text-white
+                                                transition
+                                                "
                                         >
 
                                             View
@@ -482,18 +482,18 @@
                                             type="button"
                                             @click="deleteCompany(company.id)"
                                             class="
-                                            inline-flex
-                                            rounded-xl
-                                            bg-red-50
-                                            px-4
-                                            py-2
-                                            text-sm
-                                            font-medium
-                                            text-red-600
-                                            hover:bg-red-600
-                                            hover:text-white
-                                            transition
-                                            "
+                                                inline-flex
+                                                rounded-xl
+                                                bg-red-50
+                                                px-4
+                                                py-2
+                                                text-sm
+                                                font-medium
+                                                text-red-600
+                                                hover:bg-red-600
+                                                hover:text-white
+                                                transition
+                                                "
                                         >
 
                                             Delete
@@ -511,18 +511,18 @@
                                             type="button"
                                             @click="restoreCompany(company.id)"
                                             class="
-                                            inline-flex
-                                            rounded-xl
-                                            bg-emerald-50
-                                            px-4
-                                            py-2
-                                            text-sm
-                                            font-medium
-                                            text-emerald-600
-                                            hover:bg-emerald-600
-                                            hover:text-white
-                                            transition
-                                            "
+                                                inline-flex
+                                                rounded-xl
+                                                bg-emerald-50
+                                                px-4
+                                                py-2
+                                                text-sm
+                                                font-medium
+                                                text-emerald-600
+                                                hover:bg-emerald-600
+                                                hover:text-white
+                                                transition
+                                                "
                                         >
 
                                             Restore
@@ -598,10 +598,12 @@ import { storeToRefs } from 'pinia';
 
 import Navigation from '../../components/Navigation.vue';
 import ConfirmModal from '../../components/ConfirmModal.vue';
-import { useCompaniesStore } from '../../stores/companies';
 
+import { useCompaniesStore } from '../../stores/companies';
+import { useToastStore } from '../../stores/toast';
 
 const companiesStore = useCompaniesStore();
+const toast = useToastStore();
 
 
 const {
@@ -692,6 +694,8 @@ async function loadDeletedCompanies() {
             error
         );
 
+        toast.error('Failed to load deleted companies.');
+
     }
 
 }
@@ -778,6 +782,8 @@ async function confirmDelete() {
             companyIdToDelete.value
         );
 
+        toast.success('Company deleted successfully.');
+
         selectedCompanyIds.value = selectedCompanyIds.value.filter(
             companyId => companyId !== companyIdToDelete.value
         );
@@ -790,6 +796,8 @@ async function confirmDelete() {
             'Error deleting company:',
             error
         );
+
+        toast.error('Failed to delete company.');
 
     }
 
@@ -827,8 +835,18 @@ async function confirmBulkDelete() {
 
     try {
 
+        const count = selectedCompanyIds.value.length;
+
         await companiesStore.bulkDeleteCompanies(
             selectedCompanyIds.value
+        );
+
+        toast.success(
+            `${count} ${
+                count === 1
+                    ? 'company'
+                    : 'companies'
+            } deleted successfully.`
         );
 
         selectedCompanyIds.value = [];
@@ -839,6 +857,8 @@ async function confirmBulkDelete() {
             'Error bulk deleting companies:',
             error
         );
+
+        toast.error('Failed to delete selected companies.');
 
     }
 
@@ -854,6 +874,7 @@ async function confirmBulkDelete() {
 /**
  * Otwiera modal potwierdzenia przywrócenia firmy.
  */
+
 function restoreCompany(id) {
 
     companyIdToRestore.value = id;
@@ -875,6 +896,7 @@ function restoreCompany(id) {
 /**
  * Wykonuje przywrócenie po potwierdzeniu.
  */
+
 async function confirmRestore() {
 
     if (!companyIdToRestore.value) {
@@ -887,6 +909,8 @@ async function confirmRestore() {
             companyIdToRestore.value
         );
 
+        toast.success('Company restored successfully.');
+
         companyIdToRestore.value = null;
 
     } catch (error) {
@@ -895,6 +919,8 @@ async function confirmRestore() {
             'Error restoring company:',
             error
         );
+
+        toast.error('Failed to restore company.');
 
     }
 

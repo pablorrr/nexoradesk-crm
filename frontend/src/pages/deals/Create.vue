@@ -12,6 +12,8 @@ import { useCompaniesStore } from '../../stores/companies';
 
 import { useDealStagesStore } from '../../stores/dealStages';
 
+import { useToastStore } from '../../stores/toast';
+
 import Navigation from '../../components/Navigation.vue';
 
 
@@ -25,6 +27,8 @@ const contactsStore = useContactsStore();
 const companiesStore = useCompaniesStore();
 
 const dealStagesStore = useDealStagesStore();
+
+const toast = useToastStore();
 
 
 const form = ref({
@@ -111,6 +115,8 @@ onMounted(async () => {
             error.response?.data || error
         );
 
+        toast.error('Failed to load deal data.');
+
     }
 
 });
@@ -143,6 +149,9 @@ async function handleSubmit() {
         });
 
 
+        toast.success('Deal created successfully.');
+
+
         router.push('/deals');
 
 
@@ -152,6 +161,8 @@ async function handleSubmit() {
             'Error creating deal:',
             error.response?.data || error
         );
+
+        toast.error('Failed to create deal.');
 
     } finally {
 

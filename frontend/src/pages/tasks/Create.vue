@@ -381,11 +381,14 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useTasksStore } from '../../stores/tasks';
+import { useToastStore } from '../../stores/toast';
 import Navigation from '../../components/Navigation.vue';
 
 const router = useRouter();
 
 const tasksStore = useTasksStore();
+
+const toast = useToastStore();
 
 const form = ref({
     title: '',
@@ -401,7 +404,9 @@ const form = ref({
 const loading = ref(false);
 
 async function handleSubmit() {
+
     try {
+
         loading.value = true;
 
         const data = {
@@ -415,16 +420,25 @@ async function handleSubmit() {
 
         await tasksStore.createTask(data);
 
+        toast.success('Task created successfully.');
+
         router.push('/tasks');
 
     } catch (error) {
+
         console.error(
             'Error creating task:',
             error.response?.data || error
         );
+
+        toast.error('Failed to create task.');
+
     } finally {
+
         loading.value = false;
+
     }
+
 }
 
 </script>

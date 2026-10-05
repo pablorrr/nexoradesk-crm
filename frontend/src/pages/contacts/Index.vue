@@ -499,8 +499,10 @@ import { storeToRefs } from 'pinia';
 import { useContactsStore } from '../../stores/contacts';
 import Navigation from '../../components/Navigation.vue';
 import ConfirmModal from '../../components/ConfirmModal.vue';
+import { useToastStore } from '../../stores/toast';
 
 const contactsStore = useContactsStore();
+const toast = useToastStore();
 
 const {
     contacts,
@@ -543,12 +545,21 @@ const someContactsSelected = computed(() => {
     );
 });
 
-function switchView(mode) {
+async function switchView(mode) {
     viewMode.value = mode;
     selectedContactIds.value = [];
 
     if (mode === 'deleted') {
-        contactsStore.fetchDeletedContacts();
+        try {
+            await contactsStore.fetchDeletedContacts();
+        } catch (error) {
+            console.error(
+                'Error loading deleted contacts:',
+                error
+            );
+
+            toast.error('Failed to load deleted contacts.');
+        }
     }
 }
 
@@ -592,13 +603,25 @@ async function confirmDelete() {
 
     const id = contactIdToDelete.value;
 
-    await contactsStore.deleteContact(id);
+    try {
+        await contactsStore.deleteContact(id);
 
-    selectedContactIds.value = selectedContactIds.value.filter(
-        contactId => contactId !== id
-    );
+        toast.success('Contact deleted successfully.');
 
-    contactIdToDelete.value = null;
+        selectedContactIds.value = selectedContactIds.value.filter(
+            contactId => contactId !== id
+        );
+
+        contactIdToDelete.value = null;
+
+    } catch (error) {
+        console.error(
+            'Error deleting contact:',
+            error
+        );
+
+        toast.error('Failed to delete contact.');
+    }
 }
 
 /**
@@ -627,9 +650,29 @@ async function confirmBulkDelete() {
         return;
     }
 
-    await contactsStore.bulkDeleteContacts(ids);
+    try {
+        const count = ids.length;
 
-    selectedContactIds.value = [];
+        await contactsStore.bulkDeleteContacts(ids);
+
+        toast.success(
+            `${count} ${
+                count === 1
+                    ? 'contact'
+                    : 'contacts'
+            } deleted successfully.`
+        );
+
+        selectedContactIds.value = [];
+
+    } catch (error) {
+        console.error(
+            'Error bulk deleting contacts:',
+            error
+        );
+
+        toast.error('Failed to delete selected contacts.');
+    }
 }
 
 /**
@@ -662,9 +705,21 @@ async function confirmRestore() {
 
     const id = contactIdToRestore.value;
 
-    await contactsStore.restoreContact(id);
+    try {
+        await contactsStore.restoreContact(id);
 
-    contactIdToRestore.value = null;
+        toast.success('Contact restored successfully.');
+
+        contactIdToRestore.value = null;
+
+    } catch (error) {
+        console.error(
+            'Error restoring contact:',
+            error
+        );
+
+        toast.error('Failed to restore contact.');
+    }
 }
 
 function formatDate(date) {
@@ -676,9 +731,18 @@ function formatDate(date) {
 }
 
 onMounted(async () => {
-    await contactsStore.fetchContacts({
-        with: ['company']
-    });
+    try {
+        await contactsStore.fetchContacts({
+            with: ['company']
+        });
+    } catch (error) {
+        console.error(
+            'Error loading contacts:',
+            error
+        );
+
+        toast.error('Failed to load contacts.');
+    }
 });
 
 </script>
