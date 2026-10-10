@@ -135,6 +135,14 @@ const routes = [
         component: () => import('../pages/Tasks/Show.vue'),
         meta: { requiresAuth: true },
     },
+
+    // Calendar
+    {
+        path: '/calendar',
+        name: 'Calendar',
+        component: () => import('../pages/Calendar/Index.vue'),
+        meta: { requiresAuth: true },
+    },
 ];
 
 const router = createRouter({
