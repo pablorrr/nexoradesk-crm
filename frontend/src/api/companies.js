@@ -13,6 +13,10 @@ export default {
         return apiClient.get(`/companies/${id}`);
     },
 
+    activities(id) {
+        return apiClient.get(`/companies/${id}/activities`);
+    },
+
     store(data) {
         return apiClient.post('/companies', data);
     },

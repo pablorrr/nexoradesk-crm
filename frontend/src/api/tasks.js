@@ -38,4 +38,8 @@ export default {
     complete(id) {
         return apiClient.patch(`/tasks/${id}/complete`);
     },
+
+    activities(id) {
+        return apiClient.get(`/tasks/${id}/activities`);
+    },
 };

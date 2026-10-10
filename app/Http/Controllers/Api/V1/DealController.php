@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\MoveDealStageRequest;
 use App\Http\Requests\StoreDealRequest;
 use App\Http\Requests\UpdateDealRequest;
+use App\Http\Resources\ActivityResource;
 use App\Http\Resources\DealResource;
+use App\Services\ActivityService;
 use App\Services\DealService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -15,9 +17,14 @@ class DealController extends Controller
 {
     private DealService $dealService;
 
-    public function __construct(DealService $dealService)
-    {
+    private ActivityService $activityService;
+
+    public function __construct(
+        DealService $dealService,
+        ActivityService $activityService
+    ) {
         $this->dealService = $dealService;
+        $this->activityService = $activityService;
     }
 
     public function index(Request $request): JsonResponse
@@ -56,6 +63,26 @@ class DealController extends Controller
 
         return response()->json([
             'data' => DealResource::make($deal),
+        ]);
+    }
+
+    /**
+     * Historia aktywności konkretnego Deala.
+     */
+    public function activities(int $id): JsonResponse
+    {
+        $deal = $this->dealService->getDealById($id);
+
+        if (!$deal) {
+            return response()->json([
+                'message' => 'Deal not found',
+            ], 404);
+        }
+
+        $activities = $this->activityService->getActivitiesForSubject($deal);
+
+        return response()->json([
+            'data' => ActivityResource::collection($activities),
         ]);
     }
 

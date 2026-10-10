@@ -34,4 +34,8 @@ export default {
     restore(id) {
         return apiClient.patch(`/contacts/${id}/restore`);
     },
+
+    activities(id) {
+        return apiClient.get(`/contacts/${id}/activities`);
+    },
 };

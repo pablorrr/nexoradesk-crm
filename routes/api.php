@@ -2,14 +2,23 @@
 
 use Illuminate\Support\Facades\Route;
 
+use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\ContactController;
+use App\Http\Controllers\Api\V1\CompanyController;
+use App\Http\Controllers\Api\V1\DealController;
+use App\Http\Controllers\Api\V1\DealStageController;
+use App\Http\Controllers\Api\V1\TaskController;
+use App\Http\Controllers\Api\V1\ActivityController;
+use App\Http\Controllers\Api\V1\SearchController;
+
 /*
 |--------------------------------------------------------------------------
 | API Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider and all of them will
-| be assigned to the "api" middleware group.
+| Here is where the API routes for your application are registered.
+| These routes are loaded by the RouteServiceProvider and assigned
+| to the "api" middleware group.
 |
 */
 
@@ -17,119 +26,172 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v1')->group(function () {
 
     // Auth routes
-    Route::post('/register', [App\Http\Controllers\Api\V1\AuthController::class, 'register']);
-    Route::post('/login', [App\Http\Controllers\Api\V1\AuthController::class, 'login']);
+    Route::post('/register', [
+        AuthController::class,
+        'register',
+    ]);
 
-    Route::post('/logout', [App\Http\Controllers\Api\V1\AuthController::class, 'logout'])
-        ->middleware('auth:sanctum');
+    Route::post('/login', [
+        AuthController::class,
+        'login',
+    ]);
 
-    Route::get('/user', [App\Http\Controllers\Api\V1\AuthController::class, 'user'])
-        ->middleware('auth:sanctum');
+    Route::post('/logout', [
+        AuthController::class,
+        'logout',
+    ])->middleware('auth:sanctum');
+
+    Route::get('/user', [
+        AuthController::class,
+        'user',
+    ])->middleware('auth:sanctum');
+
 
     // Contacts routes
     Route::get('/contacts/deleted', [
-        App\Http\Controllers\Api\V1\ContactController::class,
-        'deleted'
+        ContactController::class,
+        'deleted',
     ])->middleware('auth:sanctum');
 
     Route::post('/contacts/bulk-delete', [
-        App\Http\Controllers\Api\V1\ContactController::class,
-        'bulkDestroy'
+        ContactController::class,
+        'bulkDestroy',
+    ])->middleware('auth:sanctum');
+
+    // Contact activity timeline
+    Route::get('/contacts/{id}/activities', [
+        ContactController::class,
+        'activities',
     ])->middleware('auth:sanctum');
 
     Route::patch('/contacts/{contact}/restore', [
-        App\Http\Controllers\Api\V1\ContactController::class,
-        'restore'
+        ContactController::class,
+        'restore',
     ])->middleware('auth:sanctum');
 
-    Route::apiResource('contacts', App\Http\Controllers\Api\V1\ContactController::class)
-        ->middleware('auth:sanctum');
+    Route::apiResource(
+        'contacts',
+        ContactController::class
+    )->middleware('auth:sanctum');
+
 
     // Companies routes
     Route::get('/companies/deleted', [
-        App\Http\Controllers\Api\V1\CompanyController::class,
-        'deleted'
+        CompanyController::class,
+        'deleted',
     ])->middleware('auth:sanctum');
 
     Route::post('/companies/bulk-delete', [
-        App\Http\Controllers\Api\V1\CompanyController::class,
-        'bulkDestroy'
+        CompanyController::class,
+        'bulkDestroy',
+    ])->middleware('auth:sanctum');
+
+    // Company activity timeline
+    Route::get('/companies/{id}/activities', [
+        CompanyController::class,
+        'activities',
     ])->middleware('auth:sanctum');
 
     Route::patch('/companies/{company}/restore', [
-        App\Http\Controllers\Api\V1\CompanyController::class,
-        'restore'
+        CompanyController::class,
+        'restore',
     ])->middleware('auth:sanctum');
 
-    Route::apiResource('companies', App\Http\Controllers\Api\V1\CompanyController::class)
-        ->middleware('auth:sanctum');
+    Route::apiResource(
+        'companies',
+        CompanyController::class
+    )->middleware('auth:sanctum');
+
 
     // Deals routes
     Route::get('/deals/deleted', [
-        App\Http\Controllers\Api\V1\DealController::class,
-        'deleted'
+        DealController::class,
+        'deleted',
     ])->middleware('auth:sanctum');
 
     Route::post('/deals/bulk-delete', [
-        App\Http\Controllers\Api\V1\DealController::class,
-        'bulkDestroy'
+        DealController::class,
+        'bulkDestroy',
+    ])->middleware('auth:sanctum');
+
+    // Deal activity timeline
+    Route::get('/deals/{id}/activities', [
+        DealController::class,
+        'activities',
     ])->middleware('auth:sanctum');
 
     Route::patch('/deals/{deal}/restore', [
-        App\Http\Controllers\Api\V1\DealController::class,
-        'restore'
+        DealController::class,
+        'restore',
     ])->middleware('auth:sanctum');
 
-    Route::apiResource('deals', App\Http\Controllers\Api\V1\DealController::class)
-        ->middleware('auth:sanctum');
+    Route::apiResource(
+        'deals',
+        DealController::class
+    )->middleware('auth:sanctum');
 
     Route::patch('/deals/{deal}/stage', [
-        App\Http\Controllers\Api\V1\DealController::class,
-        'updateStage'
+        DealController::class,
+        'updateStage',
     ])->middleware('auth:sanctum');
 
+
     // Deal Stages routes
-    Route::apiResource('deal-stages', App\Http\Controllers\Api\V1\DealStageController::class)
-        ->middleware('auth:sanctum');
+    Route::apiResource(
+        'deal-stages',
+        DealStageController::class
+    )->middleware('auth:sanctum');
+
 
     // Tasks routes
     Route::get('/tasks/deleted', [
-        App\Http\Controllers\Api\V1\TaskController::class,
-        'deleted'
+        TaskController::class,
+        'deleted',
     ])->middleware('auth:sanctum');
 
     Route::post('/tasks/bulk-delete', [
-        App\Http\Controllers\Api\V1\TaskController::class,
-        'bulkDestroy'
+        TaskController::class,
+        'bulkDestroy',
+    ])->middleware('auth:sanctum');
+
+    // Task activity timeline
+    Route::get('/tasks/{id}/activities', [
+        TaskController::class,
+        'activities',
     ])->middleware('auth:sanctum');
 
     Route::patch('/tasks/{task}/restore', [
-        App\Http\Controllers\Api\V1\TaskController::class,
-        'restore'
+        TaskController::class,
+        'restore',
     ])->middleware('auth:sanctum');
 
-    Route::apiResource('tasks', App\Http\Controllers\Api\V1\TaskController::class)
-        ->middleware('auth:sanctum');
+    Route::apiResource(
+        'tasks',
+        TaskController::class
+    )->middleware('auth:sanctum');
 
     Route::patch('/tasks/{task}/complete', [
-        App\Http\Controllers\Api\V1\TaskController::class,
-        'complete'
+        TaskController::class,
+        'complete',
     ])->middleware('auth:sanctum');
+
 
     // Activities routes
     Route::get('/activities', [
-        App\Http\Controllers\Api\V1\ActivityController::class,
-        'index'
+        ActivityController::class,
+        'index',
     ])->middleware('auth:sanctum');
 
     Route::get('/activities/{id}', [
-        App\Http\Controllers\Api\V1\ActivityController::class,
-        'show'
+        ActivityController::class,
+        'show',
     ])->middleware('auth:sanctum');
+
 
     // Search route
     Route::get('/search', [
-        App\Http\Controllers\Api\V1\SearchController::class,
-        'search'
+        SearchController::class,
+        'search',
     ])->middleware('auth:sanctum');
+
 });

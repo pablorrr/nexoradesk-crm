@@ -40,4 +40,8 @@ export default {
             stage_id: stageId,
         });
     },
+
+    activities(id) {
+        return apiClient.get(`/deals/${id}/activities`);
+    },
 };

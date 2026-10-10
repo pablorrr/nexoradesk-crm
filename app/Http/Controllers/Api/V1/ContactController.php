@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreContactRequest;
 use App\Http\Requests\UpdateContactRequest;
+use App\Http\Resources\ActivityResource;
 use App\Http\Resources\ContactResource;
+use App\Services\ActivityService;
 use App\Services\ContactService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -14,9 +16,14 @@ class ContactController extends Controller
 {
     private ContactService $contactService;
 
-    public function __construct(ContactService $contactService)
-    {
+    private ActivityService $activityService;
+
+    public function __construct(
+        ContactService $contactService,
+        ActivityService $activityService
+    ) {
         $this->contactService = $contactService;
+        $this->activityService = $activityService;
     }
 
     public function index(Request $request): JsonResponse
@@ -55,6 +62,26 @@ class ContactController extends Controller
 
         return response()->json([
             'data' => ContactResource::make($contact),
+        ]);
+    }
+
+    /**
+     * Historia aktywności konkretnego kontaktu.
+     */
+    public function activities(int $id): JsonResponse
+    {
+        $contact = $this->contactService->getContactById($id);
+
+        if (!$contact) {
+            return response()->json([
+                'message' => 'Contact not found',
+            ], 404);
+        }
+
+        $activities = $this->activityService->getActivitiesForSubject($contact);
+
+        return response()->json([
+            'data' => ActivityResource::collection($activities),
         ]);
     }
 

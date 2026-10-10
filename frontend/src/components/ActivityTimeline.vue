@@ -21,13 +21,9 @@
             No activities yet.
         </div>
 
-        <div
-            v-else
-            class="relative"
-        >
-            <!-- Timeline line -->
+        <div v-else class="relative">
             <div
-                class="absolute left-4 top-2 bottom-2 w-px bg-gray-200"
+                class="absolute bottom-2 left-4 top-2 w-px bg-gray-200"
                 aria-hidden="true"
             ></div>
 
@@ -37,7 +33,6 @@
                     :key="activity.id"
                     class="relative flex gap-4"
                 >
-                    <!-- Timeline dot -->
                     <div
                         class="relative z-10 flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white ring-1 ring-gray-200"
                     >
@@ -46,7 +41,6 @@
                         ></span>
                     </div>
 
-                    <!-- Activity -->
                     <div class="min-w-0 flex-1 pb-1">
                         <div
                             class="rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
@@ -74,18 +68,59 @@
                                 </span>
                             </div>
 
+                            <!-- Czytelne zmiany -->
                             <div
-                                v-if="activity.old_value || activity.new_value"
+                                v-if="getChanges(activity).length"
+                                class="mt-4 space-y-3 border-t border-gray-100 pt-3"
+                            >
+                                <div
+                                    v-for="change in getChanges(activity)"
+                                    :key="change.field"
+                                    class="text-sm"
+                                >
+                                    <p class="mb-1 font-medium text-gray-700">
+                                        {{ change.label }}
+                                    </p>
+
+                                    <div
+                                        class="flex flex-wrap items-center gap-2 text-xs"
+                                    >
+                                        <span
+                                            class="break-all rounded-md bg-red-50 px-2.5 py-1.5 text-red-700"
+                                        >
+                                            {{ formatValue(change.oldValue) }}
+                                        </span>
+
+                                        <span class="text-gray-400">
+                                            →
+                                        </span>
+
+                                        <span
+                                            class="break-all rounded-md bg-green-50 px-2.5 py-1.5 text-green-700"
+                                        >
+                                            {{ formatValue(change.newValue) }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Zwykłe wartości, jeśli nie są obiektami zmian -->
+                            <div
+                                v-else-if="hasSimpleValues(activity)"
                                 class="mt-3 space-y-1 text-xs text-gray-500"
                             >
-                                <div v-if="activity.old_value">
+                                <div
+                                    v-if="activity.old_value !== null && activity.old_value !== undefined"
+                                >
                                     <span class="font-medium">From:</span>
-                                    {{ activity.old_value }}
+                                    {{ formatValue(activity.old_value) }}
                                 </div>
 
-                                <div v-if="activity.new_value">
+                                <div
+                                    v-if="activity.new_value !== null && activity.new_value !== undefined"
+                                >
                                     <span class="font-medium">To:</span>
-                                    {{ activity.new_value }}
+                                    {{ formatValue(activity.new_value) }}
                                 </div>
                             </div>
                         </div>
@@ -97,16 +132,81 @@
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+
 import { useActivitiesStore } from '../stores/activities';
+import companiesApi from '../api/companies';
+import contactsApi from '../api/contacts';
+import dealsApi from '../api/deals';
+import tasksApi from '../api/tasks';
+
+const props = defineProps({
+    companyId: {
+        type: [String, Number],
+        default: null,
+    },
+
+    contactId: {
+        type: [String, Number],
+        default: null,
+    },
+
+    dealId: {
+        type: [String, Number],
+        default: null,
+    },
+
+    taskId: {
+        type: [String, Number],
+        default: null,
+    },
+});
 
 const activitiesStore = useActivitiesStore();
 
-const activities = computed(() => activitiesStore.activities);
-const loading = computed(() => activitiesStore.loading);
-const error = computed(() => activitiesStore.error);
+// Lokalne dane historii konkretnego rekordu.
+const recordActivities = ref([]);
+const recordLoading = ref(false);
+const recordError = ref(null);
+
+const hasId = (id) => {
+    return id !== null && id !== undefined && id !== '';
+};
+
+const hasRecordId = computed(() => {
+    return [
+        props.companyId,
+        props.contactId,
+        props.dealId,
+        props.taskId,
+    ].some(hasId);
+});
+
+const activities = computed(() => {
+    return hasRecordId.value
+        ? recordActivities.value
+        : activitiesStore.activities;
+});
+
+const loading = computed(() => {
+    return hasRecordId.value
+        ? recordLoading.value
+        : activitiesStore.loading;
+});
+
+const error = computed(() => {
+    return hasRecordId.value
+        ? recordError.value
+        : activitiesStore.error;
+});
 
 onMounted(async () => {
+    if (hasRecordId.value) {
+        await fetchRecordActivities();
+        return;
+    }
+
+    // Dashboard nadal korzysta ze wspólnego store.
     try {
         await activitiesStore.fetchActivities({
             limit: 10,
@@ -115,6 +215,145 @@ onMounted(async () => {
         console.error('Failed to load activities:', err);
     }
 });
+
+const fetchRecordActivities = async () => {
+    recordLoading.value = true;
+    recordError.value = null;
+
+    try {
+        let response;
+
+        if (hasId(props.companyId)) {
+            response = await companiesApi.activities(props.companyId);
+        } else if (hasId(props.contactId)) {
+            response = await contactsApi.activities(props.contactId);
+        } else if (hasId(props.dealId)) {
+            response = await dealsApi.activities(props.dealId);
+        } else if (hasId(props.taskId)) {
+            response = await tasksApi.activities(props.taskId);
+        }
+
+        recordActivities.value = response?.data?.data ?? [];
+    } catch (err) {
+        console.error('Failed to load record activities:', err);
+
+        recordError.value =
+            err.response?.data?.message ||
+            'Failed to load activities.';
+    } finally {
+        recordLoading.value = false;
+    }
+};
+
+const fieldLabels = {
+    name: 'Name',
+    first_name: 'First name',
+    last_name: 'Last name',
+    job_title: 'Job title',
+    website: 'Website',
+    industry: 'Industry',
+    phone: 'Phone',
+    email: 'Email',
+    address: 'Address',
+    description: 'Description',
+    value: 'Value',
+    currency: 'Currency',
+    probability: 'Probability',
+    expected_close_date: 'Expected close date',
+    actual_close_date: 'Actual close date',
+    deal_stage_id: 'Deal stage',
+    contact_id: 'Contact',
+    company_id: 'Company',
+    title: 'Title',
+    status: 'Status',
+    due_date: 'Due date',
+    priority: 'Priority',
+};
+
+const parseValue = (value) => {
+    if (value === null || value === undefined || value === '') {
+        return null;
+    }
+
+    if (typeof value === 'object') {
+        return value;
+    }
+
+    if (typeof value === 'string') {
+        try {
+            return JSON.parse(value);
+        } catch {
+            return value;
+        }
+    }
+
+    return value;
+};
+
+const getChanges = (activity) => {
+    const oldValue = parseValue(activity.old_value);
+    const newValue = parseValue(activity.new_value);
+
+    if (
+        !oldValue ||
+        !newValue ||
+        typeof oldValue !== 'object' ||
+        typeof newValue !== 'object' ||
+        Array.isArray(oldValue) ||
+        Array.isArray(newValue)
+    ) {
+        return [];
+    }
+
+    const fields = new Set([
+        ...Object.keys(oldValue),
+        ...Object.keys(newValue),
+    ]);
+
+    return [...fields]
+        .filter((field) => {
+            return JSON.stringify(oldValue[field] ?? null) !==
+                JSON.stringify(newValue[field] ?? null);
+        })
+        .map((field) => ({
+            field,
+            label: fieldLabels[field] || formatFieldName(field),
+            oldValue: oldValue[field],
+            newValue: newValue[field],
+        }));
+};
+
+const hasSimpleValues = (activity) => {
+    const oldValue = parseValue(activity.old_value);
+    const newValue = parseValue(activity.new_value);
+
+    return (
+        (oldValue !== null && typeof oldValue !== 'object') ||
+        (newValue !== null && typeof newValue !== 'object')
+    );
+};
+
+const formatValue = (value) => {
+    if (value === null || value === undefined || value === '') {
+        return '—';
+    }
+
+    if (typeof value === 'boolean') {
+        return value ? 'Yes' : 'No';
+    }
+
+    if (typeof value === 'object') {
+        return JSON.stringify(value);
+    }
+
+    return String(value);
+};
+
+const formatFieldName = (field) => {
+    return field
+        .replaceAll('_', ' ')
+        .replace(/\b\w/g, (letter) => letter.toUpperCase());
+};
 
 const formatDate = (date) => {
     if (!date) {
@@ -131,6 +370,6 @@ const formatDate = (date) => {
 };
 
 const formatAction = (action) => {
-    return action.replaceAll('_', ' ');
+    return (action || '').replaceAll('_', ' ');
 };
 </script>

@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreTaskRequest;
+use App\Http\Resources\ActivityResource;
 use App\Http\Resources\TaskResource;
 use App\Models\Task;
+use App\Services\ActivityService;
 use App\Services\TaskService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -15,7 +17,8 @@ use Illuminate\Support\Facades\Gate;
 class TaskController extends Controller
 {
     public function __construct(
-        protected TaskService $taskService
+        protected TaskService $taskService,
+        protected ActivityService $activityService
     ) {
     }
 
@@ -79,6 +82,23 @@ class TaskController extends Controller
         ]);
 
         return new TaskResource($task);
+    }
+
+    /**
+     * Historia aktywności konkretnego taska.
+     */
+    public function activities(int $id): JsonResponse
+    {
+        $task = Task::findOrFail($id);
+
+        Gate::authorize('view', $task);
+
+        $activities = $this->activityService
+            ->getActivitiesForSubject($task);
+
+        return response()->json([
+            'data' => ActivityResource::collection($activities),
+        ]);
     }
 
     /**
@@ -146,7 +166,7 @@ class TaskController extends Controller
 
     /**
      * Przywrócenie usuniętego taska.
-     * todo: dodoac opcje pernamantnego usuwania danych
+     * TODO: dodać opcję permanentnego usuwania danych.
      */
     public function restore(int $id): TaskResource
     {
