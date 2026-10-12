@@ -15,7 +15,7 @@
         </div>
 
         <div
-            v-else-if="activities.length === 0"
+            v-else-if="displayedActivities.length === 0"
             class="py-6 text-center text-sm text-gray-500"
         >
             No activities yet.
@@ -29,7 +29,7 @@
 
             <div class="space-y-6">
                 <div
-                    v-for="activity in activities"
+                    v-for="activity in displayedActivities"
                     :key="activity.id"
                     class="relative flex gap-4"
                 >
@@ -160,6 +160,14 @@ const props = defineProps({
         type: [String, Number],
         default: null,
     },
+
+    // Limit opcjonalny, np. 5 aktywności na Dashboardzie.
+    // null oznacza brak limitu.
+    limit: {
+        type: Number,
+        default: null,
+        validator: value => value === null || value >= 0,
+    },
 });
 
 const activitiesStore = useActivitiesStore();
@@ -188,6 +196,16 @@ const activities = computed(() => {
         : activitiesStore.activities;
 });
 
+// Ograniczenie dotyczy wyłącznie wyświetlania.
+// Nie zmienia danych w store ani historii rekordów.
+const displayedActivities = computed(() => {
+    const items = activities.value ?? [];
+
+    return props.limit !== null
+        ? items.slice(0, props.limit)
+        : items;
+});
+
 const loading = computed(() => {
     return hasRecordId.value
         ? recordLoading.value
@@ -206,10 +224,11 @@ onMounted(async () => {
         return;
     }
 
-    // Dashboard nadal korzysta ze wspólnego store.
+    // Dashboard pobiera tylko 5 aktywności,
+    // jeśli przekazano limit.
     try {
         await activitiesStore.fetchActivities({
-            limit: 10,
+            limit: props.limit ?? 10,
         });
     } catch (err) {
         console.error('Failed to load activities:', err);

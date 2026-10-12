@@ -143,6 +143,13 @@ const routes = [
         component: () => import('../pages/Calendar/Index.vue'),
         meta: { requiresAuth: true },
     },
+    // Reports
+    {
+        path: '/reports',
+        name: 'Reports',
+        component: () => import('../pages/Reports/Index.vue'),
+        meta: { requiresAuth: true },
+    },
 ];
 
 const router = createRouter({

@@ -55,14 +55,30 @@ class DatabaseSeeder extends Seeder
                     ->where('company_id', $company->id)
                     ->values();
 
-                Deal::factory(3)->create([
-                    'user_id' => $user->id,
-                    'company_id' => $company->id,
-                    'contact_id' => $companyContacts->isNotEmpty()
-                        ? $companyContacts->random()->id
-                        : null,
-                    'deal_stage_id' => $stages->random()->id,
-                ]);
+                for ($i = 0; $i < 3; $i++) {
+                    $stage = $stages->random();
+                    $stageName = strtolower(trim($stage->name));
+
+                    $isWon = $stageName === 'closed won';
+                    $isLost = $stageName === 'closed lost';
+
+                    Deal::factory()->create([
+                        'user_id' => $user->id,
+                        'company_id' => $company->id,
+                        'contact_id' => $companyContacts->isNotEmpty()
+                            ? $companyContacts->random()->id
+                            : null,
+                        'deal_stage_id' => $stage->id,
+                        'is_won' => $isWon,
+                        'is_lost' => $isLost,
+                        'actual_close_date' => ($isWon || $isLost)
+                            ? fake()->dateTimeBetween(
+                                '-6 months',
+                                'now'
+                            )->format('Y-m-d')
+                            : null,
+                    ]);
+                }
             }
 
             // Taski użytkownika
@@ -71,6 +87,8 @@ class DatabaseSeeder extends Seeder
                 'created_by' => $user->id,
             ]);
         }
+
+        // Aktywności CRM
         $this->call([
             ActivitySeeder::class,
         ]);

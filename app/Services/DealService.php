@@ -102,10 +102,6 @@ class DealService
      */
     public function createDeal(array $data): Deal
     {
-        /*
-         * user_id is never accepted from the request.
-         * It is assigned by the repository from the authenticated user.
-         */
         unset($data['user_id']);
 
         if (isset($data['contact_id'])) {
@@ -136,6 +132,8 @@ class DealService
             if (!$stage) {
                 throw new \Exception('Deal stage not found');
             }
+
+            $data = $this->applyStageStatus($data, $stage);
         }
 
         $deal = $this->dealRepository
@@ -155,9 +153,6 @@ class DealService
      */
     public function updateDeal(int $id, array $data): Deal
     {
-        /*
-         * user_id cannot be changed through an update request.
-         */
         unset($data['user_id']);
 
         $deal = $this->dealRepository
@@ -194,6 +189,13 @@ class DealService
 
             if (!$stage) {
                 throw new \Exception('Deal stage not found');
+            }
+
+            $stageChanged = (int) $deal->deal_stage_id
+                !== (int) $data['deal_stage_id'];
+
+            if ($stageChanged) {
+                $data = $this->applyStageStatus($data, $stage, $deal);
             }
         }
 
@@ -233,8 +235,7 @@ class DealService
     }
 
     /**
-     * Move a deal to another stage only if it belongs
-     * to the current user.
+     * Move a deal to another stage and synchronize its status.
      */
     public function updateDealStage(
         int $dealId,
@@ -261,10 +262,14 @@ class DealService
             return $deal;
         }
 
+        $updates = $this->applyStageStatus(
+            ['deal_stage_id' => $stageId],
+            $stage,
+            $deal
+        );
+
         $deal = $this->dealRepository
-            ->updateForCurrentUser($dealId, [
-                'deal_stage_id' => $stageId,
-            ]);
+            ->updateForCurrentUser($dealId, $updates);
 
         $this->activityService->log(
             $deal,
@@ -275,6 +280,39 @@ class DealService
         );
 
         return $deal;
+    }
+
+    /**
+     * Synchronize deal status with its pipeline stage.
+     *
+     * Closed Won  -> is_won = true
+     * Closed Lost -> is_lost = true
+     * Other stages -> active deal
+     */
+    private function applyStageStatus(
+        array $data,
+              $stage,
+        ?Deal $deal = null
+    ): array {
+        $stageName = strtolower(trim($stage->name));
+
+        if ($stageName === 'closed won') {
+            $data['is_won'] = true;
+            $data['is_lost'] = false;
+            $data['actual_close_date'] =
+                $deal?->actual_close_date ?? now();
+        } elseif ($stageName === 'closed lost') {
+            $data['is_won'] = false;
+            $data['is_lost'] = true;
+            $data['actual_close_date'] =
+                $deal?->actual_close_date ?? now();
+        } else {
+            $data['is_won'] = false;
+            $data['is_lost'] = false;
+            $data['actual_close_date'] = null;
+        }
+
+        return $data;
     }
 
     /**
@@ -313,7 +351,7 @@ class DealService
     }
 
     /**
-     * SoftDelete multiple deals belonging to the current user.
+     * Soft delete multiple deals belonging to the current user.
      */
     public function bulkDeleteDeals(array $ids): int
     {
@@ -378,7 +416,7 @@ class DealService
             ->updateForCurrentUser($id, [
                 'is_won' => true,
                 'is_lost' => false,
-                'actual_close_date' => now(),
+                'actual_close_date' => $deal->actual_close_date ?? now(),
             ]);
 
         $this->activityService->log(
@@ -406,7 +444,7 @@ class DealService
             ->updateForCurrentUser($id, [
                 'is_won' => false,
                 'is_lost' => true,
-                'actual_close_date' => now(),
+                'actual_close_date' => $deal->actual_close_date ?? now(),
             ]);
 
         $this->activityService->log(

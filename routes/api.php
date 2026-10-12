@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\V1\DealStageController;
 use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\ActivityController;
 use App\Http\Controllers\Api\V1\SearchController;
+use App\Http\Controllers\Api\V1\ReportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -192,6 +193,13 @@ Route::prefix('v1')->group(function () {
     Route::get('/search', [
         SearchController::class,
         'search',
+    ])->middleware('auth:sanctum');
+
+
+    // Reports routes
+    Route::get('/reports', [
+        ReportController::class,
+        'index',
     ])->middleware('auth:sanctum');
 
 });
