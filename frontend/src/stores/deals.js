@@ -19,7 +19,6 @@ export const useDealsStore = defineStore('deals', () => {
             deals.value = response.data.data;
         } catch (err) {
             error.value = err.message;
-
             throw err;
         } finally {
             loading.value = false;
@@ -36,7 +35,6 @@ export const useDealsStore = defineStore('deals', () => {
             deletedDeals.value = response.data.data;
         } catch (err) {
             error.value = err.message;
-
             throw err;
         } finally {
             loading.value = false;
@@ -55,7 +53,6 @@ export const useDealsStore = defineStore('deals', () => {
             return deal.value;
         } catch (err) {
             error.value = err.message;
-
             throw err;
         } finally {
             loading.value = false;
@@ -74,7 +71,6 @@ export const useDealsStore = defineStore('deals', () => {
             return response.data.data;
         } catch (err) {
             error.value = err.message;
-
             throw err;
         } finally {
             loading.value = false;
@@ -108,10 +104,45 @@ export const useDealsStore = defineStore('deals', () => {
             return updatedDeal;
         } catch (err) {
             error.value = err.message;
-
             throw err;
         } finally {
             loading.value = false;
+        }
+    }
+
+    async function updateDealStage(id, stageId) {
+        error.value = null;
+
+        try {
+            const response = await dealsApi.updateStage(id, stageId);
+
+            const updatedDeal = response.data.data;
+
+            const index = deals.value.findIndex(
+                item => Number(item.id) === Number(id)
+            );
+
+            if (index !== -1) {
+                deals.value[index] = {
+                    ...deals.value[index],
+                    ...updatedDeal,
+                };
+            }
+
+            if (
+                deal.value &&
+                Number(deal.value.id) === Number(id)
+            ) {
+                deal.value = {
+                    ...deal.value,
+                    ...updatedDeal,
+                };
+            }
+
+            return updatedDeal;
+        } catch (err) {
+            error.value = err.message;
+            throw err;
         }
     }
 
@@ -134,7 +165,6 @@ export const useDealsStore = defineStore('deals', () => {
             }
         } catch (err) {
             error.value = err.message;
-
             throw err;
         } finally {
             loading.value = false;
@@ -149,18 +179,17 @@ export const useDealsStore = defineStore('deals', () => {
             await dealsApi.bulkDelete(ids);
 
             deals.value = deals.value.filter(
-                deal => !ids.includes(deal.id)
+                item => !ids.some(id => Number(id) === Number(item.id))
             );
 
             if (
                 deal.value &&
-                ids.includes(deal.value.id)
+                ids.some(id => Number(id) === Number(deal.value.id))
             ) {
                 deal.value = null;
             }
         } catch (err) {
             error.value = err.message;
-
             throw err;
         } finally {
             loading.value = false;
@@ -177,7 +206,7 @@ export const useDealsStore = defineStore('deals', () => {
             const restoredDeal = response.data.data;
 
             deletedDeals.value = deletedDeals.value.filter(
-                deal => Number(deal.id) !== Number(id)
+                item => Number(item.id) !== Number(id)
             );
 
             deals.value.push(restoredDeal);
@@ -185,7 +214,6 @@ export const useDealsStore = defineStore('deals', () => {
             return restoredDeal;
         } catch (err) {
             error.value = err.message;
-
             throw err;
         } finally {
             loading.value = false;
@@ -203,6 +231,7 @@ export const useDealsStore = defineStore('deals', () => {
         fetchDeal,
         createDeal,
         updateDeal,
+        updateDealStage,
         deleteDeal,
         bulkDeleteDeals,
         restoreDeal,
