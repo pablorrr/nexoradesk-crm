@@ -3,7 +3,10 @@
 namespace App\Repositories;
 
 use App\Models\Deal;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 
 class DealRepository extends BaseRepository
 {
@@ -13,73 +16,101 @@ class DealRepository extends BaseRepository
     }
 
     /**
-     * Get all deals assigned to a specific stage
-     * and belonging to the current user.
+     * Buduje zapytanie o transakcje dostępne dla zalogowanego użytkownika.
+     *
+     * Admin: wszystkie transakcje.
+     * Manager: własne transakcje i transakcje przypisanych Employee.
+     * Employee: wyłącznie własne transakcje.
+     */
+    private function accessibleDeals(bool $withTrashed = false): Builder
+    {
+        $user = auth()->user();
+
+        abort_unless($user, 401);
+
+        $query = $withTrashed
+            ? Deal::onlyTrashed()
+            : Deal::query();
+
+        if ($user->isAdmin()) {
+            return $query;
+        }
+
+        if ($user->isManager()) {
+            $employeeIds = $user->employees()
+                ->where('role', 'employee')
+                ->select('id');
+
+            return $query->where(function (Builder $query) use ($user, $employeeIds) {
+                $query->where('user_id', $user->id)
+                    ->orWhereIn('user_id', $employeeIds);
+            });
+        }
+
+        return $query->where('user_id', $user->id);
+    }
+
+    /**
+     * Transakcje na wskazanym etapie.
      */
     public function byStage(int $stageId): Collection
     {
-        return $this->model
-            ->where('user_id', auth()->id())
+        return $this->accessibleDeals()
             ->where('deal_stage_id', $stageId)
             ->get();
     }
 
     /**
-     * Get all deals belonging to a specific contact
-     * and the current user.
+     * Transakcje powiązane z kontaktem.
      */
     public function byContact(int $contactId): Collection
     {
-        return $this->model
-            ->where('user_id', auth()->id())
+        return $this->accessibleDeals()
             ->where('contact_id', $contactId)
             ->get();
     }
 
     /**
-     * Get all deals belonging to a specific company
-     * and the current user.
+     * Transakcje powiązane z firmą.
      */
     public function byCompany(int $companyId): Collection
     {
-        return $this->model
-            ->where('user_id', auth()->id())
+        return $this->accessibleDeals()
             ->where('company_id', $companyId)
             ->get();
     }
 
     /**
-     * Start a query limited to deals belonging
-     * to the currently authenticated user.
+     * Zapytanie o transakcje dostępne dla użytkownika.
      */
     public function forCurrentUser(): self
     {
-        $this->model = $this->model
-            ->where('user_id', auth()->id());
+        $this->model = $this->accessibleDeals();
 
         return $this;
     }
 
     /**
-     * Find a deal belonging to the current user.
+     * Znajduje transakcję, do której użytkownik ma dostęp.
      */
     public function findForCurrentUser(int $id): ?Deal
     {
-        return $this->model
-            ->where('user_id', auth()->id())
-            ->find($id);
+        return $this->accessibleDeals()->find($id);
     }
 
     /**
-     * Update a deal belonging to the current user.
+     * Aktualizuje dostępną transakcję.
      */
     public function updateForCurrentUser(int $id, array $data): Deal
     {
         $deal = $this->findForCurrentUser($id);
 
         if (!$deal) {
-            throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+            throw (new ModelNotFoundException())
+                ->setModel(Deal::class, [$id]);
         }
+
+        unset($data['user_id']);
 
         $deal->update($data);
 
@@ -87,7 +118,7 @@ class DealRepository extends BaseRepository
     }
 
     /**
-     * Delete a deal belonging to the current user.
+     * Usuwa dostępną transakcję.
      */
     public function deleteForCurrentUser(int $id): bool
     {
@@ -97,37 +128,38 @@ class DealRepository extends BaseRepository
             return false;
         }
 
-        return $deal->delete();
+        return (bool) $deal->delete();
     }
 
     /**
-     * Create a deal assigned to the currently authenticated user.
-     *
-     * user_id is always taken from the authenticated user.
+     * Tworzy transakcję przypisaną do zalogowanego użytkownika.
      */
     public function createForCurrentUser(array $data): Deal
     {
-        $data['user_id'] = auth()->id();
+        $user = auth()->user();
 
-        return $this->getModel()->create($data);
+        abort_unless($user, 401);
+
+        unset($data['user_id']);
+
+        $data['user_id'] = $user->id;
+
+        return Deal::create($data);
     }
 
     /**
-     * Load the contact, company and deal stage relationships.
+     * Dołącza kontakt, firmę i etap do transakcji.
      */
     public function withRelations(): self
     {
-        $this->model = $this->model->with([
-            'contact',
-            'company',
-            'stage',
-        ]);
+        $this->model = $this->accessibleDeals()
+            ->with(['contact', 'company', 'stage']);
 
         return $this;
     }
 
     /**
-     * Get only active deals.
+     * Aktywne transakcje.
      */
     public function active(): self
     {
@@ -139,7 +171,7 @@ class DealRepository extends BaseRepository
     }
 
     /**
-     * Get only won deals.
+     * Wygrane transakcje.
      */
     public function won(): self
     {
@@ -150,7 +182,7 @@ class DealRepository extends BaseRepository
     }
 
     /**
-     * Get only lost deals.
+     * Przegrane transakcje.
      */
     public function lost(): self
     {
@@ -161,29 +193,22 @@ class DealRepository extends BaseRepository
     }
 
     /**
-     * Get deleted deals belonging to the current user.
+     * Lista usuniętych transakcji dostępnych dla użytkownika.
      */
     public function getDeletedForCurrentUser(): Collection
     {
-        return $this->model
-            ->onlyTrashed()
-            ->where('user_id', auth()->id())
-            ->with([
-                'contact',
-                'company',
-                'stage',
-            ])
+        return $this->accessibleDeals(true)
+            ->with(['contact', 'company', 'stage'])
             ->orderBy('deleted_at', 'desc')
             ->get();
     }
 
     /**
-     * SoftDelete multiple deals belonging to the current user.
+     * Masowe usuwanie dostępnych transakcji.
      */
     public function bulkDeleteForCurrentUser(array $ids): int
     {
-        $deals = $this->model
-            ->where('user_id', auth()->id())
+        $deals = $this->accessibleDeals()
             ->whereIn('id', $ids)
             ->get();
 
@@ -195,14 +220,11 @@ class DealRepository extends BaseRepository
     }
 
     /**
-     * Restore a deleted deal belonging to the current user.
+     * Przywraca usuniętą transakcję dostępną dla użytkownika.
      */
     public function restoreForCurrentUser(int $id): ?Deal
     {
-        $deal = $this->model
-            ->onlyTrashed()
-            ->where('user_id', auth()->id())
-            ->find($id);
+        $deal = $this->accessibleDeals(true)->find($id);
 
         if (!$deal) {
             return null;

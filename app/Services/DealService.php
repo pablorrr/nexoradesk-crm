@@ -2,20 +2,27 @@
 
 namespace App\Services;
 
+use App\Models\Company;
+use App\Models\Contact;
 use App\Models\Deal;
+use App\Repositories\CompanyRepository;
+use App\Repositories\ContactRepository;
 use App\Repositories\DealRepository;
 use App\Repositories\DealStageRepository;
-use App\Repositories\ContactRepository;
-use App\Repositories\CompanyRepository;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class DealService
 {
     private DealRepository $dealRepository;
+
     private DealStageRepository $dealStageRepository;
+
     private ContactRepository $contactRepository;
+
     private CompanyRepository $companyRepository;
+
     private ActivityService $activityService;
 
     public function __construct(
@@ -33,7 +40,11 @@ class DealService
     }
 
     /**
-     * Get only deals belonging to the current user.
+     * Lista transakcji dostępnych dla zalogowanego użytkownika.
+     *
+     * Admin: wszystkie transakcje.
+     * Manager: własne transakcje i transakcje przypisanych Employee.
+     * Employee: wyłącznie własne transakcje.
      */
     public function getAllDeals(array $filters = []): LengthAwarePaginator
     {
@@ -88,56 +99,141 @@ class DealService
     }
 
     /**
-     * Get a deal only if it belongs to the current user.
+     * Szczegóły transakcji dostępnej dla użytkownika.
      */
     public function getDealById(int $id): ?Deal
     {
-        return $this->dealRepository
-            ->withRelations()
-            ->findForCurrentUser($id);
+        $deal = $this->dealRepository->findForCurrentUser($id);
+
+        if (!$deal) {
+            return null;
+        }
+
+        return $deal->load([
+            'contact',
+            'company',
+            'stage',
+        ]);
     }
 
     /**
-     * Create a deal for the current user.
+     * Sprawdza, czy kontakt jest dostępny dla zalogowanego użytkownika.
+     */
+    private function findAccessibleContact(int $contactId): ?Contact
+    {
+        $user = auth()->user();
+
+        abort_unless($user, 401);
+
+        $query = Contact::query();
+
+        if (!$user->isAdmin()) {
+            if ($user->isManager()) {
+                $employeeIds = $user->employees()
+                    ->where('role', 'employee')
+                    ->select('id');
+
+                $query->where(function ($query) use ($user, $employeeIds) {
+                    $query->where('user_id', $user->id)
+                        ->orWhereIn('user_id', $employeeIds);
+                });
+            } else {
+                $query->where('user_id', $user->id);
+            }
+        }
+
+        return $query->find($contactId);
+    }
+
+    /**
+     * Sprawdza, czy firma jest dostępna dla zalogowanego użytkownika.
+     */
+    private function findAccessibleCompany(int $companyId): ?Company
+    {
+        $user = auth()->user();
+
+        abort_unless($user, 401);
+
+        $query = Company::query();
+
+        if (!$user->isAdmin()) {
+            if ($user->isManager()) {
+                $employeeIds = $user->employees()
+                    ->where('role', 'employee')
+                    ->select('id');
+
+                $query->where(function ($query) use ($user, $employeeIds) {
+                    $query->where('user_id', $user->id)
+                        ->orWhereIn('user_id', $employeeIds);
+                });
+            } else {
+                $query->where('user_id', $user->id);
+            }
+        }
+
+        return $query->find($companyId);
+    }
+
+    /**
+     * Waliduje dostęp do kontaktu i firmy powiązanych z transakcją.
+     */
+    private function validateRelations(array $data): void
+    {
+        if (
+            array_key_exists('contact_id', $data)
+            && $data['contact_id'] !== null
+        ) {
+            $contact = $this->findAccessibleContact(
+                (int) $data['contact_id']
+            );
+
+            if (!$contact) {
+                throw new \InvalidArgumentException(
+                    'Selected contact is not available.'
+                );
+            }
+        }
+
+        if (
+            array_key_exists('company_id', $data)
+            && $data['company_id'] !== null
+        ) {
+            $company = $this->findAccessibleCompany(
+                (int) $data['company_id']
+            );
+
+            if (!$company) {
+                throw new \InvalidArgumentException(
+                    'Selected company is not available.'
+                );
+            }
+        }
+    }
+
+    /**
+     * Tworzy transakcję należącą do zalogowanego użytkownika.
      */
     public function createDeal(array $data): Deal
     {
         unset($data['user_id']);
 
-        if (isset($data['contact_id'])) {
-            $contact = $this->contactRepository->find(
-                $data['contact_id']
-            );
-
-            if (!$contact) {
-                throw new \Exception('Contact not found');
-            }
-        }
-
-        if (isset($data['company_id'])) {
-            $company = $this->companyRepository->find(
-                $data['company_id']
-            );
-
-            if (!$company) {
-                throw new \Exception('Company not found');
-            }
-        }
+        $this->validateRelations($data);
 
         if (isset($data['deal_stage_id'])) {
             $stage = $this->dealStageRepository->find(
-                $data['deal_stage_id']
+                (int) $data['deal_stage_id']
             );
 
             if (!$stage) {
-                throw new \Exception('Deal stage not found');
+                throw new \InvalidArgumentException(
+                    'Deal stage not found.'
+                );
             }
 
             $data = $this->applyStageStatus($data, $stage);
         }
 
-        $deal = $this->dealRepository
-            ->createForCurrentUser($data);
+        $deal = $this->dealRepository->createForCurrentUser($data);
 
         $this->activityService->log(
             $deal,
@@ -149,53 +245,41 @@ class DealService
     }
 
     /**
-     * Update a deal only if it belongs to the current user.
+     * Aktualizuje transakcję dostępną dla zalogowanego użytkownika.
      */
     public function updateDeal(int $id, array $data): Deal
     {
         unset($data['user_id']);
 
-        $deal = $this->dealRepository
-            ->findForCurrentUser($id);
+        $deal = $this->dealRepository->findForCurrentUser($id);
 
         if (!$deal) {
-            throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+            throw (new ModelNotFoundException())
+                ->setModel(Deal::class, [$id]);
         }
 
-        if (isset($data['contact_id'])) {
-            $contact = $this->contactRepository->find(
-                $data['contact_id']
-            );
-
-            if (!$contact) {
-                throw new \Exception('Contact not found');
-            }
-        }
-
-        if (isset($data['company_id'])) {
-            $company = $this->companyRepository->find(
-                $data['company_id']
-            );
-
-            if (!$company) {
-                throw new \Exception('Company not found');
-            }
-        }
+        $this->validateRelations($data);
 
         if (isset($data['deal_stage_id'])) {
             $stage = $this->dealStageRepository->find(
-                $data['deal_stage_id']
+                (int) $data['deal_stage_id']
             );
 
             if (!$stage) {
-                throw new \Exception('Deal stage not found');
+                throw new \InvalidArgumentException(
+                    'Deal stage not found.'
+                );
             }
 
             $stageChanged = (int) $deal->deal_stage_id
                 !== (int) $data['deal_stage_id'];
 
             if ($stageChanged) {
-                $data = $this->applyStageStatus($data, $stage, $deal);
+                $data = $this->applyStageStatus(
+                    $data,
+                    $stage,
+                    $deal
+                );
             }
         }
 
@@ -204,8 +288,10 @@ class DealService
         $oldStageId = $deal->deal_stage_id;
         $newStageId = $data['deal_stage_id'] ?? $oldStageId;
 
-        $deal = $this->dealRepository
-            ->updateForCurrentUser($id, $data);
+        $deal = $this->dealRepository->updateForCurrentUser(
+            $id,
+            $data
+        );
 
         $this->activityService->log(
             $deal,
@@ -216,11 +302,16 @@ class DealService
         );
 
         if (
-            isset($data['deal_stage_id']) &&
-            (int) $oldStageId !== (int) $newStageId
+            isset($data['deal_stage_id'])
+            && (int) $oldStageId !== (int) $newStageId
         ) {
-            $oldStage = $this->dealStageRepository->find($oldStageId);
-            $newStage = $this->dealStageRepository->find($newStageId);
+            $oldStage = $this->dealStageRepository->find(
+                (int) $oldStageId
+            );
+
+            $newStage = $this->dealStageRepository->find(
+                (int) $newStageId
+            );
 
             $this->activityService->log(
                 $deal,
@@ -235,30 +326,32 @@ class DealService
     }
 
     /**
-     * Move a deal to another stage and synchronize its status.
+     * Zmienia etap transakcji i synchronizuje jej status.
      */
     public function updateDealStage(
         int $dealId,
         int $stageId
     ): Deal {
+        $deal = $this->dealRepository->findForCurrentUser($dealId);
+
+        if (!$deal) {
+            throw (new ModelNotFoundException())
+                ->setModel(Deal::class, [$dealId]);
+        }
+
         $stage = $this->dealStageRepository->find($stageId);
 
         if (!$stage) {
-            throw new \Exception('Deal stage not found');
-        }
-
-        $deal = $this->dealRepository
-            ->findForCurrentUser($dealId);
-
-        if (!$deal) {
-            throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+            throw new \InvalidArgumentException(
+                'Deal stage not found.'
+            );
         }
 
         $oldStage = $this->dealStageRepository->find(
-            $deal->deal_stage_id
+            (int) $deal->deal_stage_id
         );
 
-        if ((int) $deal->deal_stage_id === (int) $stageId) {
+        if ((int) $deal->deal_stage_id === $stageId) {
             return $deal;
         }
 
@@ -268,8 +361,10 @@ class DealService
             $deal
         );
 
-        $deal = $this->dealRepository
-            ->updateForCurrentUser($dealId, $updates);
+        $deal = $this->dealRepository->updateForCurrentUser(
+            $dealId,
+            $updates
+        );
 
         $this->activityService->log(
             $deal,
@@ -283,11 +378,7 @@ class DealService
     }
 
     /**
-     * Synchronize deal status with its pipeline stage.
-     *
-     * Closed Won  -> is_won = true
-     * Closed Lost -> is_lost = true
-     * Other stages -> active deal
+     * Synchronizuje status transakcji z jej etapem.
      */
     private function applyStageStatus(
         array $data,
@@ -316,19 +407,17 @@ class DealService
     }
 
     /**
-     * Delete a deal only if it belongs to the current user.
+     * Usuwa transakcję dostępną dla zalogowanego użytkownika.
      */
     public function deleteDeal(int $id): bool
     {
-        $deal = $this->dealRepository
-            ->findForCurrentUser($id);
+        $deal = $this->dealRepository->findForCurrentUser($id);
 
         if (!$deal) {
             return false;
         }
 
-        $deleted = $this->dealRepository
-            ->deleteForCurrentUser($id);
+        $deleted = $this->dealRepository->deleteForCurrentUser($id);
 
         if ($deleted) {
             $this->activityService->log(
@@ -342,21 +431,20 @@ class DealService
     }
 
     /**
-     * Get deleted deals belonging to the current user.
+     * Lista usuniętych transakcji dostępnych dla użytkownika.
      */
     public function getDeletedDeals(): Collection
     {
-        return $this->dealRepository
-            ->getDeletedForCurrentUser();
+        return $this->dealRepository->getDeletedForCurrentUser();
     }
 
     /**
-     * Soft delete multiple deals belonging to the current user.
+     * Masowe usuwanie transakcji dostępnych dla użytkownika.
      */
     public function bulkDeleteDeals(array $ids): int
     {
-        $deals = Deal::query()
-            ->where('user_id', '=', auth()->id())
+        $deals = $this->dealRepository
+            ->forCurrentUser()
             ->whereIn('id', $ids)
             ->get();
 
@@ -374,18 +462,10 @@ class DealService
     }
 
     /**
-     * Restore a deleted deal belonging to the current user.
+     * Przywraca usuniętą transakcję dostępną dla użytkownika.
      */
     public function restoreDeal(int $id): ?Deal
     {
-        $deal = $this->dealRepository
-            ->getDeletedForCurrentUser()
-            ->firstWhere('id', $id);
-
-        if (!$deal) {
-            return null;
-        }
-
         $deal = $this->dealRepository
             ->restoreForCurrentUser($id);
 
@@ -401,23 +481,25 @@ class DealService
     }
 
     /**
-     * Mark a deal as won only if it belongs to the current user.
+     * Oznacza transakcję jako wygraną.
      */
     public function markAsWon(int $id): Deal
     {
-        $deal = $this->dealRepository
-            ->findForCurrentUser($id);
+        $deal = $this->dealRepository->findForCurrentUser($id);
 
         if (!$deal) {
-            throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+            throw (new ModelNotFoundException())
+                ->setModel(Deal::class, [$id]);
         }
 
-        $deal = $this->dealRepository
-            ->updateForCurrentUser($id, [
+        $deal = $this->dealRepository->updateForCurrentUser(
+            $id,
+            [
                 'is_won' => true,
                 'is_lost' => false,
                 'actual_close_date' => $deal->actual_close_date ?? now(),
-            ]);
+            ]
+        );
 
         $this->activityService->log(
             $deal,
@@ -429,23 +511,25 @@ class DealService
     }
 
     /**
-     * Mark a deal as lost only if it belongs to the current user.
+     * Oznacza transakcję jako przegraną.
      */
     public function markAsLost(int $id): Deal
     {
-        $deal = $this->dealRepository
-            ->findForCurrentUser($id);
+        $deal = $this->dealRepository->findForCurrentUser($id);
 
         if (!$deal) {
-            throw new \Illuminate\Database\Eloquent\ModelNotFoundException();
+            throw (new ModelNotFoundException())
+                ->setModel(Deal::class, [$id]);
         }
 
-        $deal = $this->dealRepository
-            ->updateForCurrentUser($id, [
+        $deal = $this->dealRepository->updateForCurrentUser(
+            $id,
+            [
                 'is_won' => false,
                 'is_lost' => true,
                 'actual_close_date' => $deal->actual_close_date ?? now(),
-            ]);
+            ]
+        );
 
         $this->activityService->log(
             $deal,

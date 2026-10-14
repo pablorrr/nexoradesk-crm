@@ -20,7 +20,7 @@ class DealPolicy
      */
     public function view(User $user, Deal $deal): bool
     {
-        return $user->id === $deal->user_id;
+        return $this->hasAccessToDeal($user, $deal);
     }
 
     /**
@@ -36,7 +36,7 @@ class DealPolicy
      */
     public function update(User $user, Deal $deal): bool
     {
-        return $user->id === $deal->user_id;
+        return $this->hasAccessToDeal($user, $deal);
     }
 
     /**
@@ -44,7 +44,7 @@ class DealPolicy
      */
     public function delete(User $user, Deal $deal): bool
     {
-        return $user->id === $deal->user_id;
+        return $this->hasAccessToDeal($user, $deal);
     }
 
     /**
@@ -60,7 +60,7 @@ class DealPolicy
      */
     public function restore(User $user, Deal $deal): bool
     {
-        return $user->id === $deal->user_id;
+        return $this->hasAccessToDeal($user, $deal);
     }
 
     /**
@@ -68,6 +68,34 @@ class DealPolicy
      */
     public function forceDelete(User $user, Deal $deal): bool
     {
-        return $user->id === $deal->user_id;
+        return $this->hasAccessToDeal($user, $deal);
+    }
+
+    /**
+     * Check whether the user can access the deal.
+     */
+    private function hasAccessToDeal(User $user, Deal $deal): bool
+    {
+        // Administrator ma dostęp do wszystkich transakcji.
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        // Właściciel transakcji ma do niej dostęp.
+        if ($user->id === $deal->user_id) {
+            return true;
+        }
+
+        // Manager ma dostęp do transakcji przypisanych mu pracowników.
+        if ($user->isManager()) {
+            return $user->employees()
+                ->where('role', 'employee')
+                ->whereHas('deals', function ($query) use ($deal) {
+                    $query->where('deals.id', $deal->id);
+                })
+                ->exists();
+        }
+
+        return false;
     }
 }

@@ -12,8 +12,10 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
-{ //todo: zmina barer token na session auth w koncowej fazie proejektu: lepsza ochrona
-    // todo: przed publikacja free zrob reczny research co maja wersji free crm
+{
+    // TODO: W końcowej fazie projektu rozważyć Session Auth dla przeglądarki,
+    // zachowując Bearer Token dla klientów mobilnych i zewnętrznych.
+    // TODO: Przed publikacją wersji Free przeprowadzić research konkurencyjnych CRM.
 
     public function register(RegisterRequest $request): JsonResponse
     {
@@ -23,17 +25,14 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
+            'role' => 'employee',
         ]);
 
         $token = $user->createToken('api-token')->plainTextToken;
 
         return response()->json([
             'data' => [
-                'user' => [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                ],
+                'user' => $this->userData($user),
                 'token' => $token,
             ],
         ], 201);
@@ -55,11 +54,7 @@ class AuthController extends Controller
 
         return response()->json([
             'data' => [
-                'user' => [
-                    'id' => $user->id,
-                    'name' => $user->name,
-                    'email' => $user->email,
-                ],
+                'user' => $this->userData($user),
                 'token' => $token,
             ],
         ]);
@@ -78,12 +73,22 @@ class AuthController extends Controller
     {
         return response()->json([
             'data' => [
-                'user' => [
-                    'id' => $request->user()->id,
-                    'name' => $request->user()->name,
-                    'email' => $request->user()->email,
-                ],
+                'user' => $this->userData($request->user()),
             ],
         ]);
+    }
+
+    /**
+     * Dane użytkownika zwracane przez API.
+     */
+    private function userData(User $user): array
+    {
+        return [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'manager_id' => $user->manager_id,
+        ];
     }
 }

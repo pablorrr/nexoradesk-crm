@@ -2,39 +2,106 @@
 
 namespace App\Services;
 
+use App\Models\Company;
 use App\Models\Contact;
-use App\Repositories\ContactRepository;
+
 use App\Repositories\CompanyRepository;
-use Illuminate\Pagination\LengthAwarePaginator;
+use App\Repositories\ContactRepository;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class ContactService
 {
-    private ContactRepository $contactRepository;
-    private CompanyRepository $companyRepository;
     private ActivityService $activityService;
 
     public function __construct(
-        ContactRepository $contactRepository,
-        CompanyRepository $companyRepository,
+        private ContactRepository $contactRepository,
+        private CompanyRepository $companyRepository,
         ActivityService $activityService
     ) {
-        $this->contactRepository = $contactRepository;
-        $this->companyRepository = $companyRepository;
         $this->activityService = $activityService;
     }
 
+    /**
+     * Kontakty dostępne dla zalogowanego użytkownika.
+     *
+     * Admin: wszystkie kontakty.
+     * Manager: własne kontakty i kontakty przypisanych Employee.
+     * Employee: wyłącznie własne kontakty.
+     */
+    private function accessibleContacts(bool $withTrashed = false): Builder
+    {
+        $user = auth()->user();
+
+        abort_unless($user, 401);
+
+        $query = $withTrashed
+            ? Contact::onlyTrashed()
+            : Contact::query();
+
+        if ($user->isAdmin()) {
+            return $query;
+        }
+
+        if ($user->isManager()) {
+            $employeeIds = $user->employees()
+                ->where('role', 'employee')
+                ->select('id');
+
+            return $query->where(function (Builder $query) use ($user, $employeeIds) {
+                $query->where('user_id', $user->id)
+                    ->orWhereIn('user_id', $employeeIds);
+            });
+        }
+
+        return $query->where('user_id', $user->id);
+    }
+
+    /**
+     * Firmy, które użytkownik może przypisać do kontaktu.
+     */
+    private function accessibleCompanies(): Builder
+    {
+        $user = auth()->user();
+
+        abort_unless($user, 401);
+
+        $query = Company::query();
+
+        if ($user->isAdmin()) {
+            return $query;
+        }
+
+        if ($user->isManager()) {
+            $employeeIds = $user->employees()
+                ->where('role', 'employee')
+                ->select('id');
+
+            return $query->where(function (Builder $query) use ($user, $employeeIds) {
+                $query->where('user_id', $user->id)
+                    ->orWhereIn('user_id', $employeeIds);
+            });
+        }
+
+        return $query->where('user_id', $user->id);
+    }
+
+    /**
+     * Lista kontaktów z obsługą wyszukiwania i paginacji.
+     */
     public function getAllContacts(array $filters = []): LengthAwarePaginator
     {
-        $query = $this->contactRepository;
-
-        $query->where('user_id', '=', auth()->id());
+        $query = $this->accessibleContacts();
 
         if (isset($filters['search'])) {
-            $query->search(
-                $filters['search'],
-                ['first_name', 'last_name', 'email']
-            );
+            $term = $filters['search'];
+
+            $query->where(function (Builder $query) use ($term) {
+                $query->where('first_name', 'like', "%{$term}%")
+                    ->orWhere('last_name', 'like', "%{$term}%")
+                    ->orWhere('email', 'like', "%{$term}%");
+            });
         }
 
         if (isset($filters['company_id'])) {
@@ -48,24 +115,25 @@ class ContactService
         return $query->paginate($filters['per_page'] ?? 15);
     }
 
+    /**
+     * Pobranie pojedynczego kontaktu.
+     */
     public function getContactById(
         int $id,
         array $with = []
     ): ?Contact {
-        if (!empty($with)) {
-            $this->contactRepository->with($with);
-        }
-
-        return $this->contactRepository
-            ->where('user_id', '=', auth()->id())
+        return $this->accessibleContacts()
+            ->with($with)
             ->find($id);
     }
 
+    /**
+     * Utworzenie kontaktu.
+     */
     public function createContact(array $data): Contact
     {
-        if (isset($data['company_id'])) {
-            $company = $this->companyRepository
-                ->where('user_id', '=', auth()->id())
+        if (!empty($data['company_id'])) {
+            $company = $this->accessibleCompanies()
                 ->find($data['company_id']);
 
             if (!$company) {
@@ -73,10 +141,10 @@ class ContactService
             }
         }
 
-        // Przypisanie kontaktu do aktualnie zalogowanego użytkownika.
+        // Nowy kontakt zawsze należy do aktualnie zalogowanego użytkownika.
         $data['user_id'] = auth()->id();
 
-        $contact = $this->contactRepository->create($data);
+        $contact = Contact::create($data);
 
         $this->activityService->log(
             $contact,
@@ -87,11 +155,19 @@ class ContactService
         return $contact;
     }
 
+    /**
+     * Aktualizacja kontaktu.
+     */
     public function updateContact(int $id, array $data): Contact
     {
-        if (isset($data['company_id'])) {
-            $company = $this->companyRepository
-                ->where('user_id', '=', auth()->id())
+        $contact = $this->accessibleContacts()->find($id);
+
+        if (!$contact) {
+            abort(404);
+        }
+
+        if (!empty($data['company_id'])) {
+            $company = $this->accessibleCompanies()
                 ->find($data['company_id']);
 
             if (!$company) {
@@ -99,19 +175,13 @@ class ContactService
             }
         }
 
-        $contact = $this->contactRepository
-            ->where('user_id', '=', auth()->id())
-            ->find($id);
-
-        if (!$contact) {
-            abort(404);
-        }
+        // Nie pozwalamy zmienić właściciela kontaktu przez przesłane dane.
+        unset($data['user_id']);
 
         $oldValues = $contact->only(array_keys($data));
 
-        $contact = $this->contactRepository
-            ->where('user_id', '=', auth()->id())
-            ->update($id, $data);
+        $contact->update($data);
+        $contact->refresh();
 
         $this->activityService->log(
             $contact,
@@ -129,9 +199,7 @@ class ContactService
      */
     public function deleteContact(int $id): bool
     {
-        $contact = Contact::query()
-            ->where('user_id', '=', auth()->id())
-            ->find($id);
+        $contact = $this->accessibleContacts()->find($id);
 
         if (!$contact) {
             return false;
@@ -151,24 +219,22 @@ class ContactService
     }
 
     /**
-     * Lista usuniętych kontaktów zalogowanego użytkownika.
+     * Lista usuniętych kontaktów dostępnych dla użytkownika.
      */
     public function getDeletedContacts(): Collection
     {
-        return Contact::onlyTrashed()
-            ->where('user_id', '=', auth()->id())
+        return $this->accessibleContacts(true)
             ->with('company')
             ->orderBy('deleted_at', 'desc')
             ->get();
     }
 
     /**
-     * Masowe SoftDelete kontaktów należących do zalogowanego użytkownika.
+     * Masowe usuwanie dostępnych kontaktów.
      */
     public function bulkDeleteContacts(array $ids): int
     {
-        $contacts = Contact::query()
-            ->where('user_id', '=', auth()->id())
+        $contacts = $this->accessibleContacts()
             ->whereIn('id', $ids)
             ->get();
 
@@ -190,17 +256,14 @@ class ContactService
      */
     public function restoreContact(int $id): ?Contact
     {
-        $contact = Contact::onlyTrashed()
-            ->where('user_id', '=', auth()->id())
-            ->find($id);
+        $contact = $this->accessibleContacts(true)->find($id);
 
         if (!$contact) {
             return null;
         }
 
         $contact->restore();
-
-        $contact = $contact->fresh();
+        $contact->refresh();
 
         $this->activityService->log(
             $contact,
@@ -211,8 +274,20 @@ class ContactService
         return $contact;
     }
 
+    /**
+     * Wyszukiwanie kontaktów.
+     */
     public function searchContacts(string $term): Collection
     {
-        return $this->contactRepository->searchByName($term);
+        return $this->accessibleContacts()
+            ->where(function (Builder $query) use ($term) {
+                $query->where('first_name', 'like', "%{$term}%")
+                    ->orWhere('last_name', 'like', "%{$term}%")
+                    ->orWhereRaw(
+                        "CONCAT(first_name, ' ', last_name) LIKE ?",
+                        ["%{$term}%"]
+                    );
+            })
+            ->get();
     }
 }

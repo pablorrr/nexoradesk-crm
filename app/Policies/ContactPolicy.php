@@ -20,7 +20,7 @@ class ContactPolicy
      */
     public function view(User $user, Contact $contact): bool
     {
-        return $user->id === $contact->user_id;
+        return $this->hasAccessToContact($user, $contact);
     }
 
     /**
@@ -36,7 +36,7 @@ class ContactPolicy
      */
     public function update(User $user, Contact $contact): bool
     {
-        return $user->id === $contact->user_id;
+        return $this->hasAccessToContact($user, $contact);
     }
 
     /**
@@ -44,7 +44,7 @@ class ContactPolicy
      */
     public function delete(User $user, Contact $contact): bool
     {
-        return $user->id === $contact->user_id;
+        return $this->hasAccessToContact($user, $contact);
     }
 
     /**
@@ -60,7 +60,7 @@ class ContactPolicy
      */
     public function restore(User $user, Contact $contact): bool
     {
-        return $user->id === $contact->user_id;
+        return $this->hasAccessToContact($user, $contact);
     }
 
     /**
@@ -68,6 +68,34 @@ class ContactPolicy
      */
     public function forceDelete(User $user, Contact $contact): bool
     {
-        return $user->id === $contact->user_id;
+        return $this->hasAccessToContact($user, $contact);
+    }
+
+    /**
+     * Check whether the user can access the contact.
+     */
+    private function hasAccessToContact(User $user, Contact $contact): bool
+    {
+        // Administrator ma dostęp do wszystkich kontaktów.
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        // Właściciel kontaktu ma do niego dostęp.
+        if ($user->id === $contact->user_id) {
+            return true;
+        }
+
+        // Manager ma dostęp do kontaktów przypisanych mu pracowników.
+        if ($user->isManager()) {
+            return $user->employees()
+                ->where('role', 'employee')
+                ->whereHas('contacts', function ($query) use ($contact) {
+                    $query->where('contacts.id', $contact->id);
+                })
+                ->exists();
+        }
+
+        return false;
     }
 }

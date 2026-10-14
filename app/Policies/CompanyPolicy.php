@@ -4,18 +4,9 @@ namespace App\Policies;
 
 use App\Models\Company;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class CompanyPolicy
 {
-    // TODO: System uprawnień Premium
-
-    // - Dodać role: Pracownik, Manager, Admin.
-    // - Pracownik: dostęp tylko do własnych rekordów.
-    // - Manager: dostęp do własnych rekordów + rekordów zespołu.
-    // - Admin: pełny dostęp do wszystkich rekordów.
-    // - Rozszerzyć obecne Policies, zachowując logikę własności opartą na user_id.
-
     /**
      * Determine whether the user can view any models.
      */
@@ -29,7 +20,7 @@ class CompanyPolicy
      */
     public function view(User $user, Company $company): bool
     {
-        return $user->id === $company->user_id;
+        return $this->hasAccessToCompany($user, $company);
     }
 
     /**
@@ -45,7 +36,7 @@ class CompanyPolicy
      */
     public function update(User $user, Company $company): bool
     {
-        return $user->id === $company->user_id;
+        return $this->hasAccessToCompany($user, $company);
     }
 
     /**
@@ -53,7 +44,7 @@ class CompanyPolicy
      */
     public function delete(User $user, Company $company): bool
     {
-        return $user->id === $company->user_id;
+        return $this->hasAccessToCompany($user, $company);
     }
 
     /**
@@ -69,7 +60,7 @@ class CompanyPolicy
      */
     public function restore(User $user, Company $company): bool
     {
-        return $user->id === $company->user_id;
+        return $this->hasAccessToCompany($user, $company);
     }
 
     /**
@@ -77,6 +68,34 @@ class CompanyPolicy
      */
     public function forceDelete(User $user, Company $company): bool
     {
-        return $user->id === $company->user_id;
+        return $this->hasAccessToCompany($user, $company);
+    }
+
+    /**
+     * Check whether the user can access the company.
+     */
+    private function hasAccessToCompany(User $user, Company $company): bool
+    {
+        // Administrator ma dostęp do wszystkich firm.
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        // Właściciel firmy ma do niej dostęp.
+        if ($user->id === $company->user_id) {
+            return true;
+        }
+
+        // Manager ma dostęp do firm przypisanych mu pracowników.
+        if ($user->isManager()) {
+            return $user->employees()
+                ->where('role', 'employee')
+                ->whereHas('companies', function ($query) use ($company) {
+                    $query->where('companies.id', $company->id);
+                })
+                ->exists();
+        }
+
+        return false;
     }
 }

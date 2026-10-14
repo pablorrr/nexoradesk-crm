@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\Company;
 use App\Repositories\CompanyRepository;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -21,14 +22,53 @@ class CompanyService
         $this->activityService = $activityService;
     }
 
+    /**
+     * Buduje zapytanie uwzględniające rolę zalogowanego użytkownika.
+     *
+     * Admin: wszystkie firmy.
+     * Manager: własne firmy i firmy przypisanych Employee.
+     * Employee: wyłącznie własne firmy.
+     */
+    private function accessibleCompanies(bool $withTrashed = false): Builder
+    {
+        $user = auth()->user();
+
+        abort_unless($user, 401);
+
+        $query = $withTrashed
+            ? Company::onlyTrashed()
+            : Company::query();
+
+        if ($user->isAdmin()) {
+            return $query;
+        }
+
+        if ($user->isManager()) {
+            $employeeIds = $user->employees()
+                ->where('role', 'employee')
+                ->select('id');
+
+            return $query->where(function (Builder $query) use ($user, $employeeIds) {
+                $query->where('user_id', $user->id)
+                    ->orWhereIn('user_id', $employeeIds);
+            });
+        }
+
+        return $query->where('user_id', $user->id);
+    }
+
     public function getAllCompanies(array $filters = []): LengthAwarePaginator
     {
-        $query = $this->companyRepository;
-
-        $query->where('user_id', '=', auth()->id());
+        $query = $this->accessibleCompanies();
 
         if (isset($filters['search'])) {
-            $query->search($filters['search'], ['name', 'email', 'website']);
+            $term = $filters['search'];
+
+            $query->where(function (Builder $query) use ($term) {
+                $query->where('name', 'like', "%{$term}%")
+                    ->orWhere('email', 'like', "%{$term}%")
+                    ->orWhere('website', 'like', "%{$term}%");
+            });
         }
 
         if (isset($filters['industry'])) {
@@ -46,12 +86,8 @@ class CompanyService
         int $id,
         array $with = []
     ): ?Company {
-        if (!empty($with)) {
-            $this->companyRepository->with($with);
-        }
-
-        return $this->companyRepository
-            ->where('user_id', '=', auth()->id())
+        return $this->accessibleCompanies()
+            ->with($with)
             ->find($id);
     }
 
@@ -70,13 +106,9 @@ class CompanyService
         return $company;
     }
 
-    public function updateCompany(
-        int $id,
-        array $data
-    ): Company {
-        $company = $this->companyRepository
-            ->where('user_id', '=', auth()->id())
-            ->find($id);
+    public function updateCompany(int $id, array $data): Company
+    {
+        $company = $this->accessibleCompanies()->find($id);
 
         if (!$company) {
             abort(404);
@@ -84,9 +116,8 @@ class CompanyService
 
         $oldValues = $company->only(array_keys($data));
 
-        $company = $this->companyRepository
-            ->where('user_id', '=', auth()->id())
-            ->update($id, $data);
+        $company->update($data);
+        $company->refresh();
 
         $this->activityService->log(
             $company,
@@ -104,9 +135,7 @@ class CompanyService
      */
     public function deleteCompany(int $id): bool
     {
-        $company = Company::query()
-            ->where('user_id', '=', auth()->id())
-            ->find($id);
+        $company = $this->accessibleCompanies()->find($id);
 
         if (!$company) {
             return false;
@@ -126,23 +155,21 @@ class CompanyService
     }
 
     /**
-     * Lista usuniętych firm zalogowanego użytkownika.
+     * Lista usuniętych firm dostępnych dla zalogowanego użytkownika.
      */
     public function getDeletedCompanies(): Collection
     {
-        return Company::onlyTrashed()
-            ->where('user_id', '=', auth()->id())
+        return $this->accessibleCompanies(true)
             ->orderBy('deleted_at', 'desc')
             ->get();
     }
 
     /**
-     * Masowe SoftDelete firm należących do zalogowanego użytkownika.
+     * Masowe SoftDelete tylko firm dostępnych dla zalogowanego użytkownika.
      */
     public function bulkDeleteCompanies(array $ids): int
     {
-        $companies = Company::query()
-            ->where('user_id', '=', auth()->id())
+        $companies = $this->accessibleCompanies()
             ->whereIn('id', $ids)
             ->get();
 
@@ -164,17 +191,14 @@ class CompanyService
      */
     public function restoreCompany(int $id): ?Company
     {
-        $company = Company::onlyTrashed()
-            ->where('user_id', '=', auth()->id())
-            ->find($id);
+        $company = $this->accessibleCompanies(true)->find($id);
 
         if (!$company) {
             return null;
         }
 
         $company->restore();
-
-        $company = $company->fresh();
+        $company->refresh();
 
         $this->activityService->log(
             $company,
@@ -187,6 +211,8 @@ class CompanyService
 
     public function searchCompanies(string $term): Collection
     {
-        return $this->companyRepository->searchByName($term);
+        return $this->accessibleCompanies()
+            ->where('name', 'like', "%{$term}%")
+            ->get();
     }
 }

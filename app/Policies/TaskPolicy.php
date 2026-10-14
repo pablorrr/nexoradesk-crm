@@ -20,7 +20,7 @@ class TaskPolicy
      */
     public function view(User $user, Task $task): bool
     {
-        return $user->id === $task->user_id;
+        return $this->hasAccessToTask($user, $task);
     }
 
     /**
@@ -36,7 +36,7 @@ class TaskPolicy
      */
     public function update(User $user, Task $task): bool
     {
-        return $user->id === $task->user_id;
+        return $this->hasAccessToTask($user, $task);
     }
 
     /**
@@ -44,7 +44,7 @@ class TaskPolicy
      */
     public function delete(User $user, Task $task): bool
     {
-        return $user->id === $task->user_id;
+        return $this->hasAccessToTask($user, $task);
     }
 
     /**
@@ -60,6 +60,34 @@ class TaskPolicy
      */
     public function restore(User $user, Task $task): bool
     {
-        return $user->id === $task->user_id;
+        return $this->hasAccessToTask($user, $task);
+    }
+
+    /**
+     * Sprawdza dostęp użytkownika do zadania.
+     */
+    private function hasAccessToTask(User $user, Task $task): bool
+    {
+        // Admin ma dostęp do wszystkich zadań.
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        // Właściciel zadania ma do niego dostęp.
+        if ($user->id === $task->user_id) {
+            return true;
+        }
+
+        // Manager ma dostęp do zadań swoich pracowników.
+        if ($user->isManager()) {
+            return $user->employees()
+                ->where('role', 'employee')
+                ->whereHas('tasks', function ($query) use ($task) {
+                    $query->where('tasks.id', $task->id);
+                })
+                ->exists();
+        }
+
+        return false;
     }
 }

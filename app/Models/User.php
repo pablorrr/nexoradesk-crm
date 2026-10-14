@@ -6,6 +6,8 @@ namespace App\Models;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
@@ -14,32 +16,17 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasApiTokens;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
     protected $fillable = [
         'name',
         'email',
         'password',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
     protected function casts(): array
     {
         return [
@@ -48,17 +35,66 @@ class User extends Authenticatable
         ];
     }
 
-    public function companies(): \Illuminate\Database\Eloquent\Relations\HasMany
+    /*
+    |--------------------------------------------------------------------------
+    | Role helpers
+    |--------------------------------------------------------------------------
+    */
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isManager(): bool
+    {
+        return $this->role === 'manager';
+    }
+
+    public function isEmployee(): bool
+    {
+        return $this->role === 'employee';
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Manager - Employee relationships
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Manager przypisany do pracownika.
+     */
+    public function manager(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'manager_id');
+    }
+
+    /**
+     * Pracownicy przypisani do Managera.
+     */
+    public function employees(): HasMany
+    {
+        return $this->hasMany(User::class, 'manager_id');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | CRM relationships
+    |--------------------------------------------------------------------------
+    */
+
+    public function companies(): HasMany
     {
         return $this->hasMany(Company::class);
     }
 
-    public function contacts(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function contacts(): HasMany
     {
         return $this->hasMany(Contact::class);
     }
 
-    public function deals(): \Illuminate\Database\Eloquent\Relations\HasMany
+    public function deals(): HasMany
     {
         return $this->hasMany(Deal::class);
     }
