@@ -3,7 +3,9 @@
 namespace App\Services;
 
 use App\Models\Task;
+use App\Models\User;
 use App\Repositories\TaskRepository;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Auth;
@@ -16,33 +18,107 @@ class TaskService
     ) {
     }
 
+    /**
+     * Zwraca zapytanie uwzględniające rolę zalogowanego użytkownika.
+     *
+     * Admin   - wszystkie zadania.
+     * Manager - własne zadania i zadania przypisanych Employee.
+     * Employee - wyłącznie własne zadania.
+     */
+    protected function accessibleTasks(): Builder
+    {
+        /** @var User $user */
+        $user = Auth::user();
+
+        $query = Task::query();
+
+        if ($user->role === 'admin') {
+            return $query;
+        }
+
+        if ($user->role === 'manager') {
+            $employeeIds = User::query()
+                ->where('manager_id', $user->id)
+                ->where('role', 'employee')
+                ->pluck('id');
+
+            return $query->where(function (Builder $query) use (
+                $user,
+                $employeeIds
+            ) {
+                $query->where('user_id', $user->id)
+                    ->orWhereIn('user_id', $employeeIds);
+            });
+        }
+
+        return $query->where('user_id', $user->id);
+    }
+
+    /**
+     * Pobiera dostępne zadania.
+     */
     public function getUserTasks(): Collection
     {
-        return $this->taskRepository
-            ->forUser(Auth::id())
+        return $this->accessibleTasks()
             ->with(['company', 'contact', 'deal'])
             ->orderBy('due_date', 'asc')
             ->get();
     }
 
-    public function getUserTasksPaginated(int $perPage = 15): LengthAwarePaginator
-    {
-        return $this->taskRepository
-            ->forUser(Auth::id())
+    /**
+     * Pobiera dostępne zadania z paginacją.
+     */
+    public function getUserTasksPaginated(
+        int $perPage = 15
+    ): LengthAwarePaginator {
+        return $this->accessibleTasks()
             ->with(['company', 'contact', 'deal'])
             ->orderBy('due_date', 'asc')
             ->paginate($perPage);
     }
 
+    /**
+     * Pobiera usunięte zadania dostępne dla użytkownika.
+     */
     public function getDeletedTasks(): Collection
     {
-        return Task::onlyTrashed()
-            ->where('user_id', Auth::id())
+        $user = Auth::user();
+
+        $query = Task::onlyTrashed();
+
+        if ($user->role === 'admin') {
+            return $query
+                ->with(['company', 'contact', 'deal'])
+                ->orderBy('deleted_at', 'desc')
+                ->get();
+        }
+
+        if ($user->role === 'manager') {
+            $employeeIds = User::query()
+                ->where('manager_id', $user->id)
+                ->where('role', 'employee')
+                ->pluck('id');
+
+            $query->where(function (Builder $query) use (
+                $user,
+                $employeeIds
+            ) {
+                $query->where('user_id', $user->id)
+                    ->orWhereIn('user_id', $employeeIds);
+            });
+        } else {
+            $query->where('user_id', $user->id);
+        }
+
+        return $query
             ->with(['company', 'contact', 'deal'])
             ->orderBy('deleted_at', 'desc')
             ->get();
     }
 
+    /**
+     * Tworzy zadanie.
+     */
     public function create(array $data): Task
     {
         $userId = Auth::id();
@@ -61,11 +137,12 @@ class TaskService
         return $task;
     }
 
+    /**
+     * Aktualizuje dostępne zadanie.
+     */
     public function update(int $id, array $data): Task
     {
-        $task = $this->taskRepository
-            ->forUser(Auth::id())
-            ->find($id);
+        $task = $this->accessibleTasks()->find($id);
 
         if (!$task) {
             abort(404);
@@ -75,7 +152,8 @@ class TaskService
 
         $oldValues = $task->only(array_keys($data));
 
-        $task = $this->taskRepository->update($id, $data);
+        $task->update($data);
+        $task->refresh();
 
         $this->activityService->log(
             $task,
@@ -88,17 +166,18 @@ class TaskService
         return $task;
     }
 
+    /**
+     * Usuwa dostępne zadanie.
+     */
     public function delete(int $id): bool
     {
-        $task = $this->taskRepository
-            ->forUser(Auth::id())
-            ->find($id);
+        $task = $this->accessibleTasks()->find($id);
 
         if (!$task) {
             abort(404);
         }
 
-        $deleted = $this->taskRepository->delete($id);
+        $deleted = $task->delete();
 
         if ($deleted) {
             $this->activityService->log(
@@ -108,16 +187,15 @@ class TaskService
             );
         }
 
-        return $deleted;
+        return (bool) $deleted;
     }
 
     /**
-     * SoftDelete wielu Tasks należących do zalogowanego użytkownika.
+     * Usuwa wiele dostępnych zadań.
      */
     public function bulkDelete(array $ids): int
     {
-        $tasks = Task::query()
-            ->where('user_id', Auth::id())
+        $tasks = $this->accessibleTasks()
             ->whereIn('id', $ids)
             ->get();
 
@@ -134,19 +212,42 @@ class TaskService
         return $tasks->count();
     }
 
+    /**
+     * Przywraca dostępne usunięte zadanie.
+     */
     public function restore(int $id): Task
     {
-        $task = Task::onlyTrashed()
-            ->where('user_id', Auth::id())
-            ->find($id);
+        $user = Auth::user();
+
+        $query = Task::onlyTrashed();
+
+        if ($user->role === 'admin') {
+            // Administrator może przywracać wszystkie zadania.
+        } elseif ($user->role === 'manager') {
+            $employeeIds = User::query()
+                ->where('manager_id', $user->id)
+                ->where('role', 'employee')
+                ->pluck('id');
+
+            $query->where(function (Builder $query) use (
+                $user,
+                $employeeIds
+            ) {
+                $query->where('user_id', $user->id)
+                    ->orWhereIn('user_id', $employeeIds);
+            });
+        } else {
+            $query->where('user_id', $user->id);
+        }
+
+        $task = $query->find($id);
 
         if (!$task) {
             abort(404);
         }
 
         $task->restore();
-
-        $task = $task->fresh();
+        $task->refresh();
 
         $this->activityService->log(
             $task,
@@ -157,11 +258,12 @@ class TaskService
         return $task;
     }
 
+    /**
+     * Oznacza dostępne zadanie jako ukończone.
+     */
     public function complete(int $id): Task
     {
-        $task = $this->taskRepository
-            ->forUser(Auth::id())
-            ->find($id);
+        $task = $this->accessibleTasks()->find($id);
 
         if (!$task) {
             abort(404);
@@ -172,7 +274,7 @@ class TaskService
             'completed_at' => now(),
         ]);
 
-        $task = $task->fresh();
+        $task->refresh();
 
         $this->activityService->log(
             $task,

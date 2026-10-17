@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Activity;
 use App\Models\Company;
 use App\Models\Contact;
 use App\Models\Deal;
@@ -10,6 +11,9 @@ use App\Models\Task;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
@@ -20,77 +24,131 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Użytkownicy CRM
-        $users = User::factory(5)->create();
+        DB::transaction(function () {
+            /*
+             * 1. Usuwamy poprzednie dane testowe.
+             *
+             * UWAGA:
+             * Ten seeder jest przeznaczony do kontrolowanego
+             * środowiska testowego. Usuwa istniejące dane CRM
+             * i użytkowników.
+             */
 
-        // Etapy sprzedaży
-        $this->call([
-            DealStageSeeder::class,
-        ]);
+            Activity::query()->delete();
 
-        $stages = DealStage::all();
+            Task::withTrashed()->forceDelete();
+            Deal::withTrashed()->forceDelete();
+            Contact::withTrashed()->forceDelete();
+            Company::withTrashed()->forceDelete();
 
-        // Dane CRM przypisane do konkretnych użytkowników
-        foreach ($users as $user) {
+            User::query()->delete();
 
-            // Firmy użytkownika
-            $companies = Company::factory(3)->create([
-                'user_id' => $user->id,
+            /*
+             * 2. Przygotowujemy etapy sprzedaży.
+             */
+
+            $this->call([
+                DealStageSeeder::class,
             ]);
 
-            // Kontakty przypisane do firm użytkownika
-            foreach ($companies as $company) {
-                Contact::factory(2)->create([
+            $stages = DealStage::query()->get();
+
+            if ($stages->isEmpty()) {
+                throw new RuntimeException(
+                    'Brak etapów sprzedaży. Sprawdź DealStageSeeder.'
+                );
+            }
+
+            $defaultStage = $stages->firstWhere('name', 'Lead')
+                ?? $stages->first();
+
+            /*
+             * 3. Tworzymy dokładnie trzech użytkowników.
+             */
+
+            $admin = User::factory()->create([
+                'name' => 'Admin CRM',
+                'email' => 'admin@crm.test',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+                'manager_id' => null,
+            ]);
+
+            $manager = User::factory()->create([
+                'name' => 'Manager CRM',
+                'email' => 'manager@crm.test',
+                'password' => Hash::make('password'),
+                'role' => 'manager',
+                'manager_id' => null,
+            ]);
+
+            $employee = User::factory()->create([
+                'name' => 'Employee CRM',
+                'email' => 'employee@crm.test',
+                'password' => Hash::make('password'),
+                'role' => 'employee',
+                'manager_id' => $manager->id,
+            ]);
+
+            /*
+             * 4. Tworzymy dane CRM.
+             *
+             * Każdy użytkownik otrzymuje:
+             * - jedną firmę,
+             * - jeden kontakt,
+             * - jeden deal,
+             * - jedno zadanie.
+             */
+
+            foreach ([$admin, $manager, $employee] as $user) {
+                // Firma użytkownika.
+                $company = Company::factory()->create([
+                    'user_id' => $user->id,
+                ]);
+
+                // Kontakt przypisany do firmy i użytkownika.
+                $contact = Contact::factory()->create([
                     'user_id' => $user->id,
                     'company_id' => $company->id,
                 ]);
+
+                // Deal przypisany do firmy, kontaktu i użytkownika.
+                $deal = Deal::factory()->create([
+                    'user_id' => $user->id,
+                    'company_id' => $company->id,
+                    'contact_id' => $contact->id,
+                    'deal_stage_id' => $defaultStage->id,
+                    'is_won' => false,
+                    'is_lost' => false,
+                    'actual_close_date' => null,
+                ]);
+
+                // Zadanie z kompletem powiązań.
+                Task::factory()->create([
+                    'user_id' => $user->id,
+                    'created_by' => $user->id,
+                    'company_id' => $company->id,
+                    'contact_id' => $contact->id,
+                    'deal_id' => $deal->id,
+                ]);
             }
 
-            // Kontakty użytkownika
-            $contacts = Contact::where('user_id', $user->id)->get();
+            /*
+             * 5. Tworzymy aktywności dla utworzonych rekordów.
+             */
 
-            // Deale przypisane do firm, kontaktów i etapów
-            foreach ($companies as $company) {
-                $companyContacts = $contacts
-                    ->where('company_id', $company->id)
-                    ->values();
-
-                for ($i = 0; $i < 3; $i++) {
-                    $stage = $stages->random();
-                    $stageName = strtolower(trim($stage->name));
-
-                    $isWon = $stageName === 'closed won';
-                    $isLost = $stageName === 'closed lost';
-
-                    Deal::factory()->create([
-                        'user_id' => $user->id,
-                        'company_id' => $company->id,
-                        'contact_id' => $companyContacts->isNotEmpty()
-                            ? $companyContacts->random()->id
-                            : null,
-                        'deal_stage_id' => $stage->id,
-                        'is_won' => $isWon,
-                        'is_lost' => $isLost,
-                        'actual_close_date' => ($isWon || $isLost)
-                            ? fake()->dateTimeBetween(
-                                '-6 months',
-                                'now'
-                            )->format('Y-m-d')
-                            : null,
-                    ]);
-                }
-            }
-
-            // Taski użytkownika
-            Task::factory(5)->create([
-                'user_id' => $user->id,
-                'created_by' => $user->id,
+            $this->call([
+                ActivitySeeder::class,
             ]);
-        }
 
-        // Aktywności CRM
-        $this->call([
-            ActivitySeeder::class,
-        ]);
+            /*
+             * 6. Informacja o utworzonych danych.
+             */
+
+            $this->command?->info(
+                'Seedowanie zakończone. Utworzono 3 użytkowników, '
+                . '3 firmy, 3 kontakty, 3 deale i 3 zadania.'
+            );
+        });
     }
 }

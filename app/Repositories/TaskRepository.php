@@ -3,8 +3,10 @@
 namespace App\Repositories;
 
 use App\Models\Task;
-use Illuminate\Database\Eloquent\Collection;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Auth;
 
 class TaskRepository extends BaseRepository
 {
@@ -14,7 +16,59 @@ class TaskRepository extends BaseRepository
     }
 
     /**
-     * Pobiera taski należące do użytkownika.
+     * Pobiera zapytanie obejmujące zadania dostępne dla zalogowanego
+     * użytkownika zgodnie z jego rolą.
+     *
+     * Admin: wszystkie zadania.
+     * Manager: własne zadania i zadania przypisanych pracowników.
+     * Employee: wyłącznie własne zadania.
+     */
+    public function accessibleToCurrentUser(): self
+    {
+        $user = Auth::user();
+
+        if (!$user) {
+            $this->model = Task::query()->whereRaw('1 = 0');
+
+            return $this;
+        }
+
+        $query = Task::query();
+
+        if ($user->role === 'admin') {
+            $this->model = $query;
+
+            return $this;
+        }
+
+        if ($user->role === 'manager') {
+            $employeeIds = User::query()
+                ->where('manager_id', $user->id)
+                ->where('role', 'employee')
+                ->select('id');
+
+            $query->where(function (Builder $builder) use (
+                $user,
+                $employeeIds
+            ) {
+                $builder->where('user_id', $user->id)
+                    ->orWhereIn('user_id', $employeeIds);
+            });
+
+            $this->model = $query;
+
+            return $this;
+        }
+
+        $this->model = $query->where('user_id', $user->id);
+
+        return $this;
+    }
+
+    /**
+     * Pobiera zadania konkretnego użytkownika.
+     *
+     * Metoda zachowuje dotychczasowe działanie.
      */
     public function forUser(int $userId): self
     {
@@ -22,7 +76,7 @@ class TaskRepository extends BaseRepository
     }
 
     /**
-     * Filtruje taski po firmie.
+     * Filtruje zadania po firmie.
      */
     public function forCompany(int $companyId): self
     {
@@ -30,7 +84,7 @@ class TaskRepository extends BaseRepository
     }
 
     /**
-     * Filtruje taski po kontakcie.
+     * Filtruje zadania po kontakcie.
      */
     public function forContact(int $contactId): self
     {
@@ -38,7 +92,7 @@ class TaskRepository extends BaseRepository
     }
 
     /**
-     * Filtruje taski po dealu.
+     * Filtruje zadania po dealu.
      */
     public function forDeal(int $dealId): self
     {
@@ -46,7 +100,7 @@ class TaskRepository extends BaseRepository
     }
 
     /**
-     * Filtruje taski po statusie.
+     * Filtruje zadania po statusie.
      */
     public function byStatus(string $status): self
     {
@@ -54,7 +108,7 @@ class TaskRepository extends BaseRepository
     }
 
     /**
-     * Filtruje taski po priorytecie.
+     * Filtruje zadania po priorytecie.
      */
     public function byPriority(string $priority): self
     {
@@ -62,15 +116,17 @@ class TaskRepository extends BaseRepository
     }
 
     /**
-     * Pobiera niezakończone taski.
+     * Pobiera niezakończone zadania.
      */
     public function pending(): self
     {
-        return $this->where('completed_at', '=', null);
+        $this->model = $this->model->whereNull('completed_at');
+
+        return $this;
     }
 
     /**
-     * Pobiera przeterminowane, niezakończone taski.
+     * Pobiera przeterminowane, niezakończone zadania.
      */
     public function overdue(): self
     {
@@ -82,7 +138,7 @@ class TaskRepository extends BaseRepository
     }
 
     /**
-     * Pobiera taski z najbliższym terminem.
+     * Pobiera zadania z najbliższym terminem.
      */
     public function upcoming(): self
     {
@@ -96,7 +152,7 @@ class TaskRepository extends BaseRepository
     }
 
     /**
-     * Wyszukuje taski po tytule i opisie.
+     * Wyszukuje zadania po tytule i opisie.
      */
     public function searchTasks(string $term): self
     {
