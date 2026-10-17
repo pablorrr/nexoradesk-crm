@@ -2,102 +2,295 @@
     <div class="min-h-screen bg-slate-50">
         <Navigation />
 
-        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
 
-            <!-- Header -->
-            <div class="mb-10 animate-fade-up">
-                <div class="flex items-center justify-between gap-4">
+            <!-- Dashboard Header -->
+            <header class="mb-8 animate-fade-up">
+                <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                     <div>
-                        <h1 class="text-4xl font-bold tracking-tight text-slate-900">
+                        <div class="mb-3 flex items-center gap-2">
+                            <span class="h-1.5 w-7 rounded-full bg-indigo-600"></span>
+
+                            <span class="text-xs font-bold uppercase tracking-[0.18em] text-indigo-600">
+                                Overview
+                            </span>
+                        </div>
+
+                        <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                             Dashboard
                         </h1>
 
-                        <p class="mt-3 text-slate-500 text-lg">
-                            Welcome back. Here is your CRM overview.
+                        <p class="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
+                            Welcome back. Here's what's happening in your CRM today.
                         </p>
                     </div>
 
-                    <div class="hidden md:block glass rounded-2xl px-5 py-3">
-                        <p class="text-sm text-slate-500">
-                            CRM Status
-                        </p>
+                    <!-- System Status -->
+                    <div class="inline-flex w-fit items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-sm">
+                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50">
+                            <svg
+                                class="h-5 w-5 text-emerald-600"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M9 12.75 11.25 15 15 9.75"
+                                />
+                                <circle cx="12" cy="12" r="9" />
+                            </svg>
+                        </span>
 
-                        <p class="font-semibold text-indigo-600">
-                            System Online
-                        </p>
+                        <div>
+                            <p class="text-xs font-medium text-slate-500">
+                                System status
+                            </p>
+
+                            <div class="mt-1 flex items-center gap-2">
+                                <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+
+                                <span class="text-sm font-semibold text-slate-800">
+                                    System Online
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
-            </div>
+            </header>
 
             <!-- KPI Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-
-                <!-- Contacts -->
-                <div class="crm-card p-6 group animate-fade-up">
-                    <p class="text-sm font-medium text-slate-500">
-                        Total Contacts
-                    </p>
-
-                    <p class="mt-3 text-4xl font-bold text-slate-900">
-                        {{ stats.contacts }}
-                    </p>
-                </div>
-
-                <!-- Companies -->
-                <div class="crm-card p-6 group animate-fade-up">
-                    <p class="text-sm text-slate-500">
-                        Companies
-                    </p>
-
-                    <p class="mt-3 text-4xl font-bold text-slate-900">
-                        {{ stats.companies }}
-                    </p>
-                </div>
-
-                <!-- Deals -->
-                <div class="crm-card p-6 group animate-fade-up">
-                    <p class="text-sm text-slate-500">
-                        Active Deals
-                    </p>
-
-                    <p class="mt-3 text-4xl font-bold text-slate-900">
-                        {{ stats.deals }}
-                    </p>
-                </div>
-
-                <!-- Tasks -->
-                <div class="crm-card p-6 group animate-fade-up">
-                    <p class="text-sm text-slate-500">
-                        Tasks
-                    </p>
-
-                    <p class="mt-3 text-4xl font-bold text-slate-900">
-                        {{ stats.tasks }}
-                    </p>
-                </div>
-            </div>
-
-            <!-- Deal Status Chart -->
-            <section class="mt-10 animate-fade-up">
-                <div class="mb-5">
-                    <h2 class="text-2xl font-bold text-slate-900">
-                        Deal Status
+            <section aria-label="CRM statistics">
+                <div class="mb-4 flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-slate-700">
+                        At a glance
                     </h2>
 
-                    <p class="mt-1 text-sm text-slate-500">
-                        Distribution of active, won and lost deals.
-                    </p>
+                    <span class="text-xs text-slate-400">
+                        Your CRM overview
+                    </span>
                 </div>
 
-                <div class="crm-card p-6 sm:p-8">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
 
-                        <!-- Doughnut chart -->
-                        <div class="flex justify-center">
-                            <div class="relative w-56 h-56 sm:w-64 sm:h-64">
+                    <!-- Contacts -->
+                    <div class="dashboard-stat-card group">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-sm font-medium text-slate-500">
+                                    Total Contacts
+                                </p>
+
+                                <p class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                                    {{ stats.contacts }}
+                                </p>
+                            </div>
+
+                            <div class="dashboard-stat-icon bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white">
+                                <svg
+                                    class="h-6 w-6"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"
+                                    />
+                                    <circle cx="10" cy="7" r="4" />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M20 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"
+                                    />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
+                            <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
+
+                            <span class="text-xs text-slate-500">
+                                Contacts in your CRM
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Companies -->
+                    <div class="dashboard-stat-card group">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-sm font-medium text-slate-500">
+                                    Companies
+                                </p>
+
+                                <p class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                                    {{ stats.companies }}
+                                </p>
+                            </div>
+
+                            <div class="dashboard-stat-icon bg-sky-50 text-sky-600 group-hover:bg-sky-600 group-hover:text-white">
+                                <svg
+                                    class="h-6 w-6"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16M9 7h2m2 0h2M9 11h2m2 0h2M9 15h2m2 0h2"
+                                    />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
+                            <span class="h-1.5 w-1.5 rounded-full bg-sky-500"></span>
+
+                            <span class="text-xs text-slate-500">
+                                Companies in your CRM
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Deals -->
+                    <div class="dashboard-stat-card group">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-sm font-medium text-slate-500">
+                                    Active Deals
+                                </p>
+
+                                <p class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                                    {{ stats.deals }}
+                                </p>
+                            </div>
+
+                            <div class="dashboard-stat-icon bg-violet-50 text-violet-600 group-hover:bg-violet-600 group-hover:text-white">
+                                <svg
+                                    class="h-6 w-6"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M12 3v18m6-14H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+                                    />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
+                            <span class="h-1.5 w-1.5 rounded-full bg-violet-500"></span>
+
+                            <span class="text-xs text-slate-500">
+                                Deals currently loaded
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Tasks -->
+                    <div class="dashboard-stat-card group">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-sm font-medium text-slate-500">
+                                    Tasks
+                                </p>
+
+                                <p class="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                                    {{ stats.tasks }}
+                                </p>
+                            </div>
+
+                            <div class="dashboard-stat-icon bg-amber-50 text-amber-600 group-hover:bg-amber-500 group-hover:text-white">
+                                <svg
+                                    class="h-6 w-6"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="m9 11 3 3L22 4"
+                                    />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"
+                                    />
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="mt-5 flex items-center gap-2 border-t border-slate-100 pt-4">
+                            <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+
+                            <span class="text-xs text-slate-500">
+                                Tasks currently loaded
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Deal Status -->
+            <section class="mt-10 animate-fade-up">
+                <div class="mb-5">
+                    <div class="flex items-center gap-3">
+                        <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                            <svg
+                                class="h-5 w-5"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M3 3v18h18M18 17V9M13 17V5M8 17v-3"
+                                />
+                            </svg>
+                        </div>
+
+                        <div>
+                            <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                                Deal Status
+                            </h2>
+
+                            <p class="mt-1 text-sm text-slate-500">
+                                Distribution of active, won and lost deals.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                    <div class="grid grid-cols-1 items-center gap-8 p-5 sm:p-8 lg:grid-cols-2 lg:gap-12">
+
+                        <!-- Doughnut Chart -->
+                        <div class="flex flex-col items-center justify-center">
+                            <div class="relative h-56 w-56 sm:h-64 sm:w-64">
                                 <svg
                                     viewBox="0 0 240 240"
-                                    class="w-full h-full -rotate-90"
+                                    class="h-full w-full -rotate-90"
                                     role="img"
                                     aria-label="Deal status doughnut chart"
                                 >
@@ -106,8 +299,8 @@
                                         cy="120"
                                         r="82"
                                         fill="none"
-                                        stroke="#e2e8f0"
-                                        stroke-width="28"
+                                        stroke="#f1f5f9"
+                                        stroke-width="25"
                                     />
 
                                     <circle
@@ -118,8 +311,8 @@
                                         r="82"
                                         fill="none"
                                         :stroke="segment.color"
-                                        stroke-width="28"
-                                        stroke-linecap="butt"
+                                        stroke-width="25"
+                                        stroke-linecap="round"
                                         :stroke-dasharray="`${segment.length} ${circumference - segment.length}`"
                                         :stroke-dashoffset="-segment.offset"
                                         class="transition-all duration-700"
@@ -131,64 +324,86 @@
                                 </svg>
 
                                 <div class="absolute inset-0 flex flex-col items-center justify-center">
-                                    <span class="text-sm font-medium text-slate-500">
-                                        Total Deals
+                                    <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                        Total deals
                                     </span>
 
-                                    <span class="mt-1 text-4xl font-bold text-slate-900">
+                                    <span class="mt-2 text-4xl font-bold tracking-tight text-slate-900">
                                         {{ dealStatus.total }}
                                     </span>
 
-                                    <span class="mt-1 text-xs text-slate-400">
+                                    <span class="mt-1 text-xs text-slate-500">
                                         All statuses
                                     </span>
                                 </div>
                             </div>
+
+                            <p class="mt-4 text-center text-xs text-slate-400">
+                                Overview of your sales pipeline
+                            </p>
                         </div>
 
-                        <!-- Chart legend -->
-                        <div class="space-y-4">
-                            <div
-                                v-for="item in dealStatus.items"
-                                :key="item.key"
-                                class="rounded-2xl border border-slate-100 p-4 transition hover:border-slate-200 hover:bg-slate-50"
-                            >
-                                <div class="flex items-center justify-between gap-4">
-                                    <div class="flex items-center gap-3">
-                                        <span
-                                            class="h-3 w-3 shrink-0 rounded-full"
-                                            :style="{ backgroundColor: item.color }"
-                                        ></span>
+                        <!-- Chart Legend -->
+                        <div>
+                            <div class="mb-4">
+                                <h3 class="text-sm font-semibold text-slate-800">
+                                    Deal breakdown
+                                </h3>
 
-                                        <span class="font-medium text-slate-700">
-                                            {{ item.label }}
+                                <p class="mt-1 text-xs text-slate-500">
+                                    Deals grouped by current status.
+                                </p>
+                            </div>
+
+                            <div class="space-y-3">
+                                <div
+                                    v-for="item in dealStatus.items"
+                                    :key="item.key"
+                                    class="rounded-xl border border-slate-100 bg-white p-4 transition-colors duration-200 hover:border-slate-200 hover:bg-slate-50/70"
+                                >
+                                    <div class="flex items-center justify-between gap-4">
+                                        <div class="flex items-center gap-3">
+                                            <span
+                                                class="h-3 w-3 shrink-0 rounded-full"
+                                                :style="{ backgroundColor: item.color }"
+                                            ></span>
+
+                                            <span class="text-sm font-medium text-slate-700">
+                                                {{ item.label }}
+                                            </span>
+                                        </div>
+
+                                        <div class="text-right">
+                                            <span class="text-lg font-bold text-slate-900">
+                                                {{ item.count }}
+                                            </span>
+
+                                            <span class="ml-2 text-xs text-slate-400">
+                                                deals
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-3 flex items-center gap-3">
+                                        <div class="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
+                                            <div
+                                                class="h-full rounded-full transition-all duration-500"
+                                                :style="{
+                                                    width: `${item.percentage}%`,
+                                                    backgroundColor: item.color,
+                                                }"
+                                            ></div>
+                                        </div>
+
+                                        <span class="w-10 text-right text-xs font-semibold text-slate-500">
+                                            {{ item.percentage }}%
                                         </span>
                                     </div>
-
-                                    <span class="text-lg font-bold text-slate-900">
-                                        {{ item.count }}
-                                    </span>
-                                </div>
-
-                                <div class="mt-3 flex items-center gap-3">
-                                    <div class="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-                                        <div
-                                            class="h-full rounded-full transition-all duration-500"
-                                            :style="{
-                                                width: `${item.percentage}%`,
-                                                backgroundColor: item.color,
-                                            }"
-                                        ></div>
-                                    </div>
-
-                                    <span class="w-12 text-right text-sm font-semibold text-slate-500">
-                                        {{ item.percentage }}%
-                                    </span>
                                 </div>
                             </div>
 
-                            <p class="text-xs text-slate-400">
-                                For a detailed sales report, visit Reports & Analytics.
+                            <p class="mt-4 text-xs leading-5 text-slate-400">
+                                For a more detailed sales overview, visit Reports & Analytics.
                             </p>
                         </div>
                     </div>
@@ -196,36 +411,108 @@
             </section>
 
             <!-- Premium Banner -->
-            <div
-                class="mt-10 rounded-3xl p-8 bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow-xl animate-fade-up"
-            >
-                <h2 class="text-2xl font-bold">
-                    Upgrade to Premium CRM
-                </h2>
+            <section class="mt-10 animate-fade-up">
+                <div class="relative overflow-hidden rounded-2xl bg-slate-900 p-6 shadow-sm sm:p-8">
+                    <!-- Decorative elements -->
+                    <div class="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border border-white/10"></div>
+                    <div class="pointer-events-none absolute -right-2 -top-10 h-44 w-44 rounded-full border border-white/10"></div>
+                    <div class="pointer-events-none absolute -bottom-24 right-24 h-48 w-48 rounded-full bg-indigo-500/20 blur-3xl"></div>
 
-                <p class="mt-3 text-indigo-100 max-w-xl">
-                    Unlock employee chat, advanced analytics,
-                    automation and collaboration tools.
-                </p>
-            </div>
+                    <div class="relative flex flex-col justify-between gap-6 md:flex-row md:items-center">
+                        <div class="max-w-2xl">
+                            <div class="mb-4 inline-flex items-center gap-2 rounded-full border border-indigo-400/30 bg-indigo-400/10 px-3 py-1.5">
+                                <svg
+                                    class="h-4 w-4 text-indigo-300"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="m12 3 2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3Z"
+                                    />
+                                </svg>
+
+                                <span class="text-xs font-semibold tracking-wide text-indigo-200">
+                                    CRM PREMIUM
+                                </span>
+                            </div>
+
+                            <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                                Take your CRM further
+                            </h2>
+
+                            <p class="mt-3 max-w-xl text-sm leading-6 text-slate-300 sm:text-base">
+                                Explore future possibilities for employee chat, advanced analytics,
+                                automation and team collaboration.
+                            </p>
+                        </div>
+
+                        <div class="flex shrink-0 items-center gap-3">
+                            <div class="hidden h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/5 sm:flex">
+                                <svg
+                                    class="h-7 w-7 text-indigo-300"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.5"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M12 3v3m0 12v3M3 12h3m12 0h3M5.64 5.64l2.12 2.12m8.48 8.48 2.12 2.12m0-12.72-2.12 2.12m-8.48 8.48-2.12 2.12"
+                                    />
+                                    <circle cx="12" cy="12" r="4" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
 
             <!-- Recent Activity -->
             <section class="mt-10 animate-fade-up">
-                <div class="mb-5">
-                    <h2 class="text-2xl font-bold text-slate-900">
-                        Recent Activity
-                    </h2>
+                <div class="mb-5 flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                        <svg
+                            class="h-5 w-5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            aria-hidden="true"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M12 8v4l3 2"
+                            />
+                            <circle cx="12" cy="12" r="9" />
+                        </svg>
+                    </div>
 
-                    <p class="mt-1 text-sm text-slate-500">
-                        Your 5 latest CRM activities.
-                    </p>
+                    <div>
+                        <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                            Recent Activity
+                        </h2>
+
+                        <p class="mt-1 text-sm text-slate-500">
+                            Your latest CRM activities.
+                        </p>
+                    </div>
                 </div>
 
-                <div class="crm-card p-6">
+                <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
                     <ActivityTimeline :limit="5" />
                 </div>
             </section>
 
+            <!-- Footer spacing -->
+            <div class="h-4"></div>
         </main>
     </div>
 </template>
@@ -352,3 +639,54 @@ onMounted(async () => {
     }
 });
 </script>
+
+<style scoped>
+.dashboard-stat-card {
+    min-width: 0;
+    border: 1px solid rgb(226 232 240 / 0.85);
+    border-radius: 1rem;
+    background: #fff;
+    padding: 1.25rem;
+    box-shadow: 0 2px 8px rgb(15 23 42 / 0.025);
+    transition:
+        border-color 200ms ease,
+        box-shadow 200ms ease,
+        transform 200ms ease;
+}
+
+.dashboard-stat-card:hover {
+    transform: translateY(-3px);
+    border-color: rgb(203 213 225);
+    box-shadow: 0 12px 24px -12px rgb(15 23 42 / 0.16);
+}
+
+.dashboard-stat-icon {
+    display: flex;
+    height: 3rem;
+    width: 3rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.875rem;
+    transition:
+        background-color 200ms ease,
+        color 200ms ease;
+}
+
+@media (min-width: 640px) {
+    .dashboard-stat-card {
+        padding: 1.5rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-stat-card,
+    .dashboard-stat-icon {
+        transition: none;
+    }
+
+    .dashboard-stat-card:hover {
+        transform: none;
+    }
+}
+</style>
