@@ -1,363 +1,245 @@
 <template>
-
     <div
-        class="
-    min-h-screen
-    bg-gradient-to-br
-    from-slate-100
-    via-white
-    to-indigo-100
-    flex
-    items-center
-    justify-center
-    px-4
-    "
+        class="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-4 py-10"
     >
-
+        <!-- Background decoration -->
+        <div
+            class="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-indigo-100/60 blur-3xl"
+        ></div>
 
         <div
-            class="
-        w-full
-        max-w-md
-        animate-fade-up
-        "
-        >
+            class="pointer-events-none absolute -bottom-32 -left-32 h-96 w-96 rounded-full bg-blue-100/50 blur-3xl"
+        ></div>
 
+        <!-- Login container -->
+        <div class="relative z-10 w-full max-w-md">
+            <!-- Brand -->
+            <div class="mb-8">
+                <div class="mb-3 flex items-center justify-center gap-4">
+                    <!-- Logo -->
+                    <div
+                        class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-slate-900 shadow-lg shadow-slate-900/15"
+                    >
+                        <span class="text-3xl font-bold text-white">C</span>
+                    </div>
 
-            <!-- Logo / Brand -->
-
-            <div class="text-center mb-8">
-
-
-                <div
-                    class="
-                mx-auto
-                h-16
-                w-16
-                rounded-2xl
-                bg-indigo-600
-                flex
-                items-center
-                justify-center
-                shadow-xl
-                shadow-indigo-200
-                "
-                >
-
-                <span
-                    class="
-                    text-3xl
-                    font-bold
-                    text-white
-                    "
-                >
-                    C
-                </span>
-
-
+                    <!-- Heading -->
+                    <h1 class="text-3xl font-bold tracking-tight text-slate-900">
+                        Welcome back
+                    </h1>
                 </div>
 
-
-                <h1
-                    class="
-                mt-6
-                text-4xl
-                font-bold
-                text-slate-900
-                "
-                >
-
-                    Welcome back
-
-                </h1>
-
-
-                <p
-                    class="
-                mt-3
-                text-slate-500
-                "
-                >
-
+                <p class="text-center text-sm text-slate-500">
                     Sign in to your CRM account
-
                 </p>
-
-
             </div>
 
-
-            <!-- Card -->
-
-
+            <!-- Login card -->
             <div
-                class="
-            glass
-            rounded-3xl
-            p-8
-            shadow-xl
-            "
+                class="rounded-3xl border border-slate-200/80 bg-white p-7 shadow-xl shadow-slate-200/50 sm:p-9"
             >
+                <!-- Card heading -->
+                <div class="mb-7">
+                    <h2 class="text-xl font-semibold text-slate-900">
+                        Sign in
+                    </h2>
 
+                    <p class="mt-1.5 text-sm text-slate-500">
+                        Enter your credentials to continue.
+                    </p>
+                </div>
 
-                <form
-                    @submit.prevent="handleLogin"
-                    class="space-y-6"
-                >
-
-
+                <form @submit.prevent="handleLogin" class="space-y-5">
                     <!-- Error -->
-
-
                     <div
                         v-if="error"
-
-                        class="
-                    rounded-2xl
-                    bg-red-50
-                    border
-                    border-red-100
-                    p-4
-                    text-red-700
-                    animate-fade-up
-                    "
+                        class="flex gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-red-700"
+                        role="alert"
                     >
+                        <svg
+                            class="mt-0.5 h-5 w-5 shrink-0 text-red-500"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            aria-hidden="true"
+                        >
+                            <path
+                                fill-rule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                                clip-rule="evenodd"
+                            />
+                        </svg>
 
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold">
+                                Login failed
+                            </p>
 
-                        <div class="flex gap-3">
-
-
-                            <svg
-                                class="h-5 w-5 text-red-500"
-                                viewBox="0 0 20 20"
-                                fill="currentColor"
-                            >
-
-                                <path
-                                    fill-rule="evenodd"
-                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
-                                    clip-rule="evenodd"
-                                />
-
-                            </svg>
-
-
-                            <div>
-
-                                <p class="font-semibold">
-                                    Login failed
-                                </p>
-
-
-                                <p class="text-sm mt-1">
-                                    {{ error }}
-                                </p>
-
-
-                            </div>
-
-
+                            <p class="mt-1 break-words text-sm">
+                                {{ error }}
+                            </p>
                         </div>
-
-
                     </div>
-
 
                     <!-- Email -->
-
-
                     <div>
-
-
                         <label
-                            class="
-                        block
-                        text-sm
-                        font-medium
-                        text-slate-700
-                        "
+                            for="email"
+                            class="mb-2 block text-sm font-medium text-slate-700"
                         >
-
                             Email address
-
                         </label>
 
+                        <div class="relative">
+                            <svg
+                                class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                aria-hidden="true"
+                            >
+                                <rect
+                                    x="3"
+                                    y="5"
+                                    width="18"
+                                    height="14"
+                                    rx="2"
+                                />
+                                <path d="m3 7 9 6 9-6" />
+                            </svg>
 
-                        <input
-
-                            v-model="form.email"
-
-                            type="email"
-
-                            required
-
-                            class="
-                        mt-2
-                        w-full
-                        rounded-xl
-                        border
-                        border-slate-200
-                        bg-white
-                        px-4
-                        py-3
-                        text-slate-900
-                        outline-none
-                        focus:ring-4
-                        focus:ring-indigo-100
-                        focus:border-indigo-500
-                        transition
-                        "
-
-                        />
-
-
+                            <input
+                                id="email"
+                                v-model.trim="form.email"
+                                type="email"
+                                name="email"
+                                autocomplete="email"
+                                placeholder="you@example.com"
+                                required
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+                            />
+                        </div>
                     </div>
-
 
                     <!-- Password -->
-
-
                     <div>
-
-
                         <label
-                            class="
-                        block
-                        text-sm
-                        font-medium
-                        text-slate-700
-                        "
+                            for="password"
+                            class="mb-2 block text-sm font-medium text-slate-700"
                         >
-
                             Password
-
                         </label>
 
+                        <div class="relative">
+                            <svg
+                                class="pointer-events-none absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                aria-hidden="true"
+                            >
+                                <rect
+                                    x="4"
+                                    y="10"
+                                    width="16"
+                                    height="11"
+                                    rx="2"
+                                />
+                                <path
+                                    d="M8 10V7a4 4 0 0 1 8 0v3"
+                                />
+                                <path d="M12 14v3" />
+                            </svg>
 
-                        <input
-
-                            v-model="form.password"
-
-                            type="password"
-
-                            required
-
-                            class="
-                        mt-2
-                        w-full
-                        rounded-xl
-                        border
-                        border-slate-200
-                        bg-white
-                        px-4
-                        py-3
-                        text-slate-900
-                        outline-none
-                        focus:ring-4
-                        focus:ring-indigo-100
-                        focus:border-indigo-500
-                        transition
-                        "
-
-                        />
-
-
+                            <input
+                                id="password"
+                                v-model="form.password"
+                                type="password"
+                                name="password"
+                                autocomplete="current-password"
+                                placeholder="Enter your password"
+                                required
+                                class="w-full rounded-xl border border-slate-200 bg-slate-50/50 py-3 pl-11 pr-4 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:bg-white focus:ring-4 focus:ring-indigo-500/10"
+                            />
+                        </div>
                     </div>
 
-
-                    <!-- Button -->
-
-
+                    <!-- Submit -->
                     <button
-
                         type="submit"
-
                         :disabled="loading"
-
-                        class="
-                    w-full
-                    rounded-xl
-                    bg-indigo-600
-                    py-3
-                    text-white
-                    font-semibold
-                    shadow-lg
-                    shadow-indigo-200
-                    hover:bg-indigo-700
-                    hover:-translate-y-0.5
-                    transition
-                    disabled:opacity-50
-                    "
-
+                        class="group flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3.5 text-sm font-semibold text-white shadow-lg shadow-slate-900/10 transition duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-indigo-700/20 focus:outline-none focus:ring-4 focus:ring-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
                     >
+                        <svg
+                            v-if="loading"
+                            class="h-5 w-5 animate-spin"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <circle
+                                class="opacity-25"
+                                cx="12"
+                                cy="12"
+                                r="10"
+                                stroke="currentColor"
+                                stroke-width="4"
+                            />
+                            <path
+                                class="opacity-75"
+                                fill="currentColor"
+                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                            />
+                        </svg>
 
+                        <span>
+                            {{ loading ? 'Signing in...' : 'Sign in to your account' }}
+                        </span>
 
-                    <span v-if="loading">
-                        Signing in...
-                    </span>
-
-
-                        <span v-else>
-                        Sign in
-                    </span>
-
-
+                        <svg
+                            v-if="!loading"
+                            class="h-4 w-4 transition-transform group-hover:translate-x-1"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            aria-hidden="true"
+                        >
+                            <path d="M5 12h14" />
+                            <path d="m12 5 7 7-7 7" />
+                        </svg>
                     </button>
-
-
                 </form>
 
+                <!-- Divider -->
+                <div class="my-7 border-t border-slate-100"></div>
 
                 <!-- Register -->
-
-
-                <p
-                    class="
-                mt-8
-                text-center
-                text-sm
-                text-slate-500
-                "
-                >
-
+                <p class="text-center text-sm text-slate-500">
                     Don't have an account?
 
-
                     <router-link
-
                         to="/register"
-
-                        class="
-                    font-semibold
-                    text-indigo-600
-                    hover:text-indigo-700
-                    "
-
+                        class="ml-1 font-semibold text-indigo-600 transition hover:text-indigo-800"
                     >
-
                         Create account
-
                     </router-link>
-
-
                 </p>
-
-
             </div>
 
-
+            <!-- Footer -->
+            <p class="mt-8 text-center text-xs text-slate-400">
+                Secure access to your CRM workspace
+            </p>
         </div>
-
-
     </div>
-
-
 </template>
 
 <script setup>
-import {ref} from 'vue';
-import {useRouter} from 'vue-router';
-import {useAuthStore} from '../../stores/auth';
+import { ref } from 'vue';
+import { useRouter } from 'vue-router';
+import { useAuthStore } from '../../stores/auth';
 import authApi from '../../api/auth';
 
 const router = useRouter();
@@ -372,16 +254,24 @@ const loading = ref(false);
 const error = ref('');
 
 async function handleLogin() {
+    if (loading.value) {
+        return;
+    }
+
     loading.value = true;
     error.value = '';
 
     try {
         const response = await authApi.login(form.value);
+
         authStore.setToken(response.data.data.token);
         authStore.setUser(response.data.data.user);
-        router.push('/');
+
+        await router.push('/');
     } catch (err) {
-        error.value = err.response?.data?.message || 'Login failed. Please check your credentials.';
+        error.value =
+            err.response?.data?.message ||
+            'Login failed. Please check your credentials.';
     } finally {
         loading.value = false;
     }
