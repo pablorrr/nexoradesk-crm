@@ -2,17 +2,21 @@
     <div class="min-h-screen bg-slate-50">
         <Navigation />
 
-        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
 
             <!-- Header -->
-            <div class="mb-10 animate-fade-up">
+            <header class="mb-8 animate-fade-up">
                 <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h1 class="text-4xl font-bold tracking-tight text-slate-900">
+                        <p class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">
+                            CRM / Sales
+                        </p>
+
+                        <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                             Deals Pipeline
                         </h1>
 
-                        <p class="mt-3 text-lg text-slate-500">
+                        <p class="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
                             Manage your sales opportunities and revenue pipeline.
                         </p>
                     </div>
@@ -20,25 +24,25 @@
                     <router-link
                         v-if="activeView === 'active'"
                         to="/deals/create"
-                        class="hidden md:flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-white font-medium shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:-translate-y-1 transition-all duration-300"
+                        class="inline-flex items-center justify-center gap-2 self-start rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-indigo-600/30 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:self-auto"
                     >
                         <span class="text-xl">+</span>
                         New Deal
                     </router-link>
                 </div>
-            </div>
+            </header>
 
             <!-- View switcher -->
-            <div class="mb-6 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-2">
+            <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div class="inline-flex w-full rounded-xl border border-slate-200 bg-white p-1 shadow-sm sm:w-auto">
                     <button
                         type="button"
                         @click="switchView('active')"
                         :class="[
-                            'rounded-xl px-4 py-2 text-sm font-semibold transition',
+                            'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition sm:flex-none',
                             activeView === 'active'
-                                ? 'bg-indigo-600 text-white shadow-sm'
-                                : 'bg-white text-slate-600 hover:bg-slate-100'
+                                ? 'bg-slate-900 text-white shadow-sm'
+                                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                         ]"
                     >
                         Active
@@ -48,10 +52,10 @@
                         type="button"
                         @click="switchView('deleted')"
                         :class="[
-                            'rounded-xl px-4 py-2 text-sm font-semibold transition',
+                            'flex-1 rounded-lg px-4 py-2.5 text-sm font-semibold transition sm:flex-none',
                             activeView === 'deleted'
-                                ? 'bg-indigo-600 text-white shadow-sm'
-                                : 'bg-white text-slate-600 hover:bg-slate-100'
+                                ? 'bg-slate-900 text-white shadow-sm'
+                                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                         ]"
                     >
                         Deleted
@@ -67,10 +71,10 @@
                         type="button"
                         @click="activeLayout = 'list'"
                         :class="[
-                            'rounded-lg px-4 py-2 text-sm font-semibold transition',
+                            'rounded-lg px-4 py-2.5 text-sm font-semibold transition',
                             activeLayout === 'list'
-                                ? 'bg-indigo-600 text-white shadow-sm'
-                                : 'text-slate-600 hover:bg-slate-100'
+                                ? 'bg-slate-900 text-white shadow-sm'
+                                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                         ]"
                     >
                         List
@@ -80,10 +84,10 @@
                         type="button"
                         @click="activeLayout = 'pipeline'"
                         :class="[
-                            'rounded-lg px-4 py-2 text-sm font-semibold transition',
+                            'rounded-lg px-4 py-2.5 text-sm font-semibold transition',
                             activeLayout === 'pipeline'
-                                ? 'bg-indigo-600 text-white shadow-sm'
-                                : 'text-slate-600 hover:bg-slate-100'
+                                ? 'bg-slate-900 text-white shadow-sm'
+                                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
                         ]"
                     >
                         Pipeline
@@ -94,16 +98,29 @@
             <!-- Bulk actions -->
             <div
                 v-if="activeView === 'active' && activeLayout === 'list' && selectedDealIds.length > 0"
-                class="mb-6 flex items-center justify-between rounded-xl border border-slate-200 bg-white px-5 py-4 shadow-sm"
+                class="mb-5 flex flex-col gap-3 rounded-2xl border border-indigo-100 bg-indigo-50/70 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
             >
-                <div class="text-sm font-medium text-slate-700">
-                    Selected: {{ selectedDealIds.length }}
+                <div class="flex items-center gap-3">
+                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-indigo-600 shadow-sm ring-1 ring-indigo-100">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6M5 6h14v14H5zM9 6V4h6v2" />
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-slate-900">
+                            {{ selectedDealIds.length }}
+                            {{ selectedDealIds.length === 1 ? 'deal selected' : 'deals selected' }}
+                        </p>
+                        <p class="mt-0.5 text-xs text-slate-500">
+                            Selected deals can be moved to Deleted.
+                        </p>
+                    </div>
                 </div>
 
                 <button
                     type="button"
                     @click="bulkDelete"
-                    class="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 transition"
+                    class="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-white px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:border-red-600 hover:bg-red-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
                 >
                     Delete selected
                 </button>
@@ -112,7 +129,7 @@
             <!-- Loading -->
             <div
                 v-if="loading || stagesLoading"
-                class="crm-card p-10 text-center animate-pulse"
+                class="rounded-2xl border border-slate-200/80 bg-white px-6 py-16 text-center shadow-sm animate-pulse"
             >
                 Loading deals...
             </div>
@@ -122,7 +139,7 @@
                 <!-- Empty active -->
                 <div
                     v-if="activeView === 'active' && deals.length === 0"
-                    class="crm-card p-10 text-center text-slate-500"
+                    class="rounded-2xl border border-slate-200/80 bg-white px-6 py-16 text-center text-slate-500 shadow-sm"
                 >
                     <p class="text-lg font-semibold text-slate-700">
                         No deals found
@@ -139,7 +156,7 @@
                     <!-- LIST VIEW -->
                     <div
                         v-if="activeLayout === 'list'"
-                        class="crm-card overflow-hidden"
+                        class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm"
                     >
                         <!-- Select all -->
                         <div class="flex items-center gap-3 border-b border-slate-100 bg-slate-50 px-6 py-4">
@@ -161,7 +178,7 @@
                             <div
                                 v-for="deal in deals"
                                 :key="deal.id"
-                                class="crm-card group relative p-6 animate-fade-up"
+                                class="group relative rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md animate-fade-up"
                             >
                                 <!-- Checkbox -->
                                 <div class="absolute left-4 top-4 z-10">
@@ -230,7 +247,7 @@
                                 <div class="mt-6 flex justify-end gap-2 border-t border-slate-100 pt-5">
                                     <router-link
                                         :to="`/deals/${deal.id}`"
-                                        class="inline-flex items-center gap-2 rounded-xl bg-indigo-50 px-4 py-2 text-sm font-semibold text-indigo-600 transition duration-200 hover:-translate-y-0.5 hover:bg-indigo-600 hover:text-white"
+                                        class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50 hover:text-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-1"
                                     >
                                         View
                                         <span class="text-base">→</span>
@@ -247,7 +264,7 @@
                     >
                         <div
                             v-if="dealStages.length === 0"
-                            class="crm-card p-10 text-center text-slate-500"
+                            class="rounded-2xl border border-slate-200/80 bg-white px-6 py-16 text-center text-slate-500 shadow-sm"
                         >
                             No deal stages found.
                         </div>
@@ -386,7 +403,7 @@
                 <!-- Empty deleted -->
                 <div
                     v-else-if="deletedDeals.length === 0"
-                    class="crm-card p-10 text-center text-slate-500"
+                    class="rounded-2xl border border-slate-200/80 bg-white px-6 py-16 text-center text-slate-500 shadow-sm"
                 >
                     No deleted deals found
                 </div>
@@ -394,13 +411,13 @@
                 <!-- Deleted deals -->
                 <div
                     v-else
-                    class="crm-card overflow-hidden"
+                    class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm"
                 >
                     <div class="grid grid-cols-1 gap-6 p-6 md:grid-cols-2 xl:grid-cols-4">
                         <div
                             v-for="deal in deletedDeals"
                             :key="deal.id"
-                            class="crm-card group relative p-6 animate-fade-up"
+                            class="group relative rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-indigo-200 hover:shadow-md animate-fade-up"
                         >
                             <!-- Top -->
                             <div class="flex items-start justify-between gap-3">
@@ -444,7 +461,7 @@
                                 <button
                                     type="button"
                                     @click="restoreDeal(deal.id)"
-                                    class="inline-flex items-center gap-2 rounded-xl bg-green-50 px-4 py-2 text-sm font-semibold text-green-600 transition hover:bg-green-600 hover:text-white"
+                                    class="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:border-emerald-600 hover:bg-emerald-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1"
                                 >
                                     Restore
                                 </button>

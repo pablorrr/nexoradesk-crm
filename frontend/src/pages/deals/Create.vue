@@ -177,420 +177,421 @@ async function handleSubmit() {
 
 <template>
 
-    <div>
+    <div class="min-h-screen bg-slate-50">
 
         <Navigation />
 
 
-        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
 
 
             <!-- Header -->
 
-            <div class="mb-10 animate-fade-up">
+            <header class="mb-8 animate-fade-up">
 
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
 
                     <div>
 
-                        <h1 class="text-4xl font-bold tracking-tight text-slate-900">
+                        <div class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">
+                            CRM / Deals
+                        </div>
+
+
+                        <h1 class="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
                             Create Deal
                         </h1>
 
 
-                        <p class="mt-3 text-lg text-slate-500">
-                            Create a new sales opportunity.
+                        <p class="mt-2 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
+                            Create a new sales opportunity and manage its pipeline, value, and related records.
                         </p>
 
                     </div>
 
 
                     <router-link
-
                         to="/deals"
-
-                        class="
-                    rounded-xl
-                    bg-white
-                    px-5 py-3
-                    text-sm
-                    font-medium
-                    text-slate-700
-                    border
-                    border-slate-200
-                    shadow-sm
-                    hover:bg-slate-100
-                    transition
-                    "
-
+                        class="inline-flex items-center justify-center gap-2 self-start rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 sm:self-auto"
                     >
 
-                        Cancel
+                        <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            class="h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="m15 18-6-6 6-6" />
+                            <path d="M9 12h12" />
+                        </svg>
+
+                        Back to Deals
 
                     </router-link>
 
                 </div>
 
-            </div>
+            </header>
 
 
             <!-- Form -->
 
             <form
-
                 @submit.prevent="handleSubmit"
-
-                class="space-y-8"
-
+                class="space-y-6 animate-fade-up"
             >
 
 
                 <!-- Deal Information -->
 
-                <div
+                <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
 
-                    class="
-                bg-white
-                rounded-2xl
-                border
-                border-slate-200
-                shadow-sm
-                p-8
-                hover:shadow-lg
-                transition
-                "
+                    <div class="flex items-start gap-4 border-b border-slate-100 px-5 py-5 sm:px-8">
 
-                >
+                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
 
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
-
-
-                        <!-- Info -->
-
-                        <div>
-
-                            <h2 class="text-xl font-semibold text-slate-900">
-                                Deal Information
-                            </h2>
-
-
-                            <p class="mt-2 text-sm text-slate-500">
-                                Basic information about the sales opportunity.
-                            </p>
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="h-5 w-5"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <rect x="3" y="4" width="18" height="16" rx="2" />
+                                <path d="M8 9h8" />
+                                <path d="M8 13h5" />
+                                <path d="M8 17h3" />
+                            </svg>
 
                         </div>
 
 
-                        <!-- Fields -->
+                        <div>
 
-                        <div class="lg:col-span-2 space-y-6">
+                            <h2 class="text-sm font-semibold text-slate-900">
+                                Deal Information
+                            </h2>
 
 
-                            <!-- Deal Name -->
-
-                            <div>
-
-                                <label class="block mb-2 text-sm font-medium text-slate-700">
-                                    Deal name
-                                </label>
-
-
-                                <input
-
-                                    v-model="form.name"
-
-                                    type="text"
-
-                                    required
-
-                                    placeholder="e.g. CRM implementation for ABC"
-
-                                    class="
-                                w-full
-                                rounded-xl
-                                border-slate-300
-                                px-4
-                                py-3
-                                shadow-sm
-                                focus:border-indigo-500
-                                focus:ring-indigo-500
-                                "
-
-                                />
-
-                            </div>
-
-
-                            <!-- Stage -->
-
-                            <div>
-
-                                <label class="block mb-2 text-sm font-medium text-slate-700">
-                                    Deal Stage
-                                </label>
-
-
-                                <select
-
-                                    v-model="form.deal_stage_id"
-
-                                    required
-
-                                    class="
-                                w-full
-                                rounded-xl
-                                border-slate-300
-                                px-4
-                                py-3
-                                shadow-sm
-                                focus:border-indigo-500
-                                focus:ring-indigo-500
-                                "
-
-                                >
-
-                                    <option :value="null" disabled>
-                                        Select deal stage
-                                    </option>
-
-
-                                    <option
-
-                                        v-for="stage in stages"
-
-                                        :key="stage.id"
-
-                                        :value="stage.id"
-
-                                    >
-
-                                        {{ stage.name }}
-
-                                    </option>
-
-                                </select>
-
-
-                                <p class="mt-2 text-sm text-slate-400">
-
-                                    Select the current stage of this sales opportunity.
-
-                                </p>
-
-                            </div>
-
-
-                            <!-- Company -->
-
-                            <div>
-
-                                <label class="block mb-2 text-sm font-medium text-slate-700">
-                                    Company
-                                </label>
-
-
-                                <select
-
-                                    v-model="form.company_id"
-
-                                    class="
-                                w-full
-                                rounded-xl
-                                border-slate-300
-                                px-4
-                                py-3
-                                shadow-sm
-                                focus:border-indigo-500
-                                focus:ring-indigo-500
-                                "
-
-                                >
-
-                                    <option :value="null">
-                                        Select company
-                                    </option>
-
-
-                                    <option
-
-                                        v-for="company in companies"
-
-                                        :key="company.id"
-
-                                        :value="company.id"
-
-                                    >
-
-                                        {{ company.name }}
-
-                                    </option>
-
-                                </select>
-
-                            </div>
-
-
-                            <!-- Contact -->
-
-                            <div>
-
-                                <label class="block mb-2 text-sm font-medium text-slate-700">
-                                    Contact
-                                </label>
-
-
-                                <select
-
-                                    v-model="form.contact_id"
-
-                                    class="
-                                w-full
-                                rounded-xl
-                                border-slate-300
-                                px-4
-                                py-3
-                                shadow-sm
-                                focus:border-indigo-500
-                                focus:ring-indigo-500
-                                "
-
-                                >
-
-                                    <option :value="null">
-                                        Select contact
-                                    </option>
-
-
-                                    <option
-
-                                        v-for="contact in contacts"
-
-                                        :key="contact.id"
-
-                                        :value="contact.id"
-
-                                    >
-
-                                        {{ contact.first_name }}
-                                        {{ contact.last_name }}
-
-                                    </option>
-
-                                </select>
-
-                            </div>
-
+                            <p class="mt-1 text-xs text-slate-500">
+                                Basic information about the sales opportunity and its related records.
+                            </p>
 
                         </div>
 
                     </div>
 
-                </div>
+
+                    <div class="space-y-8 px-5 py-7 sm:px-8 sm:py-8">
 
 
-                <!-- Sales Information -->
-
-                <div
-
-                    class="
-                bg-white
-                rounded-2xl
-                border
-                border-slate-200
-                shadow-sm
-                p-8
-                hover:shadow-lg
-                transition
-                "
-
-                >
-
-                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
-
-
-                        <!-- Info -->
+                        <!-- Basic Information -->
 
                         <div>
 
-                            <h2 class="text-xl font-semibold text-slate-900">
-                                Sales Information
-                            </h2>
+                            <div class="mb-5">
+
+                                <h3 class="text-sm font-semibold text-slate-900">
+                                    Basic Information
+                                </h3>
+
+                                <p class="mt-1 text-xs text-slate-500">
+                                    Enter the deal name and select its current pipeline stage.
+                                </p>
+
+                            </div>
 
 
-                            <p class="mt-2 text-sm text-slate-500">
-                                Financial and sales pipeline information.
-                            </p>
-
-                        </div>
+                            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
 
 
-                        <!-- Fields -->
+                                <!-- Deal Name -->
 
-                        <div class="lg:col-span-2 space-y-6">
+                                <div class="md:col-span-2">
 
-
-                            <!-- Value + Currency -->
-
-                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-
-                                <div>
-
-                                    <label class="block mb-2 text-sm font-medium text-slate-700">
-                                        Deal value
+                                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                                        Deal name
                                     </label>
 
 
                                     <input
-
-                                        v-model="form.value"
-
-                                        type="number"
-
-                                        min="0"
-
-                                        step="0.01"
-
-                                        placeholder="0.00"
-
-                                        class="
-                                    w-full
-                                    rounded-xl
-                                    border-slate-300
-                                    px-4
-                                    py-3
-                                    shadow-sm
-                                    focus:border-indigo-500
-                                    focus:ring-indigo-500
-                                    "
-
+                                        v-model="form.name"
+                                        type="text"
+                                        required
+                                        placeholder="e.g. CRM implementation for ABC"
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
                                     />
 
                                 </div>
 
 
+                                <!-- Deal Stage -->
+
                                 <div>
 
-                                    <label class="block mb-2 text-sm font-medium text-slate-700">
+                                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                                        Deal Stage
+                                    </label>
+
+
+                                    <select
+                                        v-model="form.deal_stage_id"
+                                        required
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                    >
+
+                                        <option :value="null" disabled>
+                                            Select deal stage
+                                        </option>
+
+
+                                        <option
+                                            v-for="stage in stages"
+                                            :key="stage.id"
+                                            :value="stage.id"
+                                        >
+                                            {{ stage.name }}
+                                        </option>
+
+                                    </select>
+
+
+                                    <p class="mt-2 text-xs text-slate-400">
+                                        Select the current stage of this sales opportunity.
+                                    </p>
+
+                                </div>
+
+
+                                <!-- Probability -->
+
+                                <div>
+
+                                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                                        Probability (%)
+                                    </label>
+
+
+                                    <input
+                                        v-model.number="form.probability"
+                                        type="number"
+                                        min="0"
+                                        max="100"
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                    />
+
+                                    <p class="mt-2 text-xs text-slate-400">
+                                        Estimated probability of successfully closing the deal.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- Related Records -->
+
+                        <div class="border-t border-slate-100 pt-8">
+
+                            <div class="mb-5">
+
+                                <h3 class="text-sm font-semibold text-slate-900">
+                                    Related Records
+                                </h3>
+
+                                <p class="mt-1 text-xs text-slate-500">
+                                    Optionally connect this opportunity to a company and a contact.
+                                </p>
+
+                            </div>
+
+
+                            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+
+
+                                <!-- Company -->
+
+                                <div>
+
+                                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                                        Company
+                                    </label>
+
+
+                                    <select
+                                        v-model="form.company_id"
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                    >
+
+                                        <option :value="null">
+                                            Select company
+                                        </option>
+
+
+                                        <option
+                                            v-for="company in companies"
+                                            :key="company.id"
+                                            :value="company.id"
+                                        >
+                                            {{ company.name }}
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+
+                                <!-- Contact -->
+
+                                <div>
+
+                                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                                        Contact
+                                    </label>
+
+
+                                    <select
+                                        v-model="form.contact_id"
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                    >
+
+                                        <option :value="null">
+                                            Select contact
+                                        </option>
+
+
+                                        <option
+                                            v-for="contact in contacts"
+                                            :key="contact.id"
+                                            :value="contact.id"
+                                        >
+                                            {{ contact.first_name }}
+                                            {{ contact.last_name }}
+                                        </option>
+
+                                    </select>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- Sales Information -->
+
+                <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+
+                    <div class="flex items-start gap-4 border-b border-slate-100 px-5 py-5 sm:px-8">
+
+                        <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="h-5 w-5"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <rect x="3" y="5" width="18" height="14" rx="2" />
+                                <path d="M3 10h18" />
+                                <path d="M7 15h3" />
+                            </svg>
+
+                        </div>
+
+
+                        <div>
+
+                            <h2 class="text-sm font-semibold text-slate-900">
+                                Sales Information
+                            </h2>
+
+
+                            <p class="mt-1 text-xs text-slate-500">
+                                Financial details, expected closing date, and additional information.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="space-y-8 px-5 py-7 sm:px-8 sm:py-8">
+
+
+                        <!-- Financial Details -->
+
+                        <div>
+
+                            <div class="mb-5">
+
+                                <h3 class="text-sm font-semibold text-slate-900">
+                                    Financial Details
+                                </h3>
+
+                                <p class="mt-1 text-xs text-slate-500">
+                                    Set the estimated deal value and its currency.
+                                </p>
+
+                            </div>
+
+
+                            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+
+
+                                <!-- Deal Value -->
+
+                                <div>
+
+                                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                                        Deal value
+                                    </label>
+
+
+                                    <input
+                                        v-model="form.value"
+                                        type="number"
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="0.00"
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                    />
+
+                                </div>
+
+
+                                <!-- Currency -->
+
+                                <div>
+
+                                    <label class="mb-2 block text-sm font-medium text-slate-700">
                                         Currency
                                     </label>
 
 
                                     <select
-
                                         v-model="form.currency"
-
-                                        class="
-                                    w-full
-                                    rounded-xl
-                                    border-slate-300
-                                    px-4
-                                    py-3
-                                    shadow-sm
-                                    focus:border-indigo-500
-                                    focus:ring-indigo-500
-                                    "
-
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
                                     >
 
                                         <option value="USD">
@@ -614,180 +615,178 @@ async function handleSubmit() {
                                 </div>
 
 
-                            </div>
+                                <!-- Expected Close Date -->
+
+                                <div>
+
+                                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                                        Expected close date
+                                    </label>
 
 
-                            <!-- Probability -->
+                                    <input
+                                        v-model="form.expected_close_date"
+                                        type="date"
+                                        class="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm outline-none transition hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                    />
 
-                            <div>
-
-                                <label class="block mb-2 text-sm font-medium text-slate-700">
-                                    Probability (%)
-                                </label>
-
-
-                                <input
-
-                                    v-model.number="form.probability"
-
-                                    type="number"
-
-                                    min="0"
-
-                                    max="100"
-
-                                    class="
-                                w-full
-                                rounded-xl
-                                border-slate-300
-                                px-4
-                                py-3
-                                shadow-sm
-                                focus:border-indigo-500
-                                focus:ring-indigo-500
-                                "
-
-                                />
+                                </div>
 
                             </div>
 
-
-                            <!-- Expected Close Date -->
-
-                            <div>
-
-                                <label class="block mb-2 text-sm font-medium text-slate-700">
-                                    Expected close date
-                                </label>
+                        </div>
 
 
-                                <input
+                        <!-- Additional Details -->
 
-                                    v-model="form.expected_close_date"
+                        <div class="border-t border-slate-100 pt-8">
 
-                                    type="date"
+                            <div class="mb-5">
 
-                                    class="
-                                w-full
-                                rounded-xl
-                                border-slate-300
-                                px-4
-                                py-3
-                                shadow-sm
-                                focus:border-indigo-500
-                                focus:ring-indigo-500
-                                "
+                                <h3 class="text-sm font-semibold text-slate-900">
+                                    Additional Details
+                                </h3>
 
-                                />
+                                <p class="mt-1 text-xs text-slate-500">
+                                    Add a description and any internal notes for this opportunity.
+                                </p>
 
                             </div>
 
 
-                            <!-- Description -->
-
-                            <div>
-
-                                <label class="block mb-2 text-sm font-medium text-slate-700">
-                                    Description
-                                </label>
+                            <div class="space-y-6">
 
 
-                                <textarea
+                                <!-- Description -->
 
-                                    v-model="form.description"
+                                <div>
 
-                                    rows="4"
-
-                                    placeholder="Describe the opportunity..."
-
-                                    class="
-                                w-full
-                                rounded-xl
-                                border-slate-300
-                                px-4
-                                py-3
-                                shadow-sm
-                                focus:border-indigo-500
-                                focus:ring-indigo-500
-                                "
-
-                                ></textarea>
-
-                            </div>
+                                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                                        Description
+                                    </label>
 
 
-                            <!-- Notes -->
+                                    <textarea
+                                        v-model="form.description"
+                                        rows="4"
+                                        placeholder="Describe the opportunity..."
+                                        class="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                    ></textarea>
 
-                            <div>
-
-                                <label class="block mb-2 text-sm font-medium text-slate-700">
-                                    Notes
-                                </label>
+                                </div>
 
 
-                                <textarea
+                                <!-- Notes -->
 
-                                    v-model="form.notes"
+                                <div>
 
-                                    rows="4"
+                                    <label class="mb-2 block text-sm font-medium text-slate-700">
+                                        Notes
+                                    </label>
 
-                                    placeholder="Additional notes..."
 
-                                    class="
-                                w-full
-                                rounded-xl
-                                border-slate-300
-                                px-4
-                                py-3
-                                shadow-sm
-                                focus:border-indigo-500
-                                focus:ring-indigo-500
-                                "
+                                    <textarea
+                                        v-model="form.notes"
+                                        rows="4"
+                                        placeholder="Additional notes..."
+                                        class="w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                    ></textarea>
 
-                                ></textarea>
+                                    <p class="mt-2 text-xs text-slate-400">
+                                        Internal notes related to this sales opportunity.
+                                    </p>
+
+                                </div>
 
                             </div>
-
 
                         </div>
 
                     </div>
 
-                </div>
+                </section>
 
 
-                <!-- Save -->
+                <!-- Form Actions -->
 
-                <div class="flex justify-end">
+                <div class="flex flex-col-reverse gap-3 border-t border-slate-200/80 pt-5 sm:flex-row sm:items-center sm:justify-between">
 
 
-                    <button
+                    <p class="text-xs leading-5 text-slate-500">
+                        Fields marked with <span class="text-red-500">*</span> are required.
+                    </p>
 
-                        type="submit"
 
-                        :disabled="loading || !form.deal_stage_id || stages.length === 0"
+                    <div class="flex flex-col-reverse gap-3 sm:flex-row">
 
-                        class="
-                    rounded-xl
-                    bg-indigo-600
-                    px-6
-                    py-3
-                    text-white
-                    font-medium
-                    shadow-lg
-                    shadow-indigo-200
-                    hover:bg-indigo-700
-                    hover:-translate-y-0.5
-                    transition
-                    disabled:opacity-50
-                    "
 
-                    >
+                        <!-- Cancel -->
 
-                        {{ loading ? 'Saving...' : 'Save Deal' }}
+                        <router-link
+                            to="/deals"
+                            class="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                        >
+                            Cancel
+                        </router-link>
 
-                    </button>
 
+                        <!-- Submit -->
+
+                        <button
+                            type="submit"
+                            :disabled="loading || !form.deal_stage_id || stages.length === 0"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition duration-200 hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-indigo-600/30 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0"
+                        >
+
+                            <svg
+                                v-if="loading"
+                                class="h-4 w-4 animate-spin"
+                                xmlns="http://www.w3.org/2000/svg"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                aria-hidden="true"
+                            >
+                                <circle
+                                    class="opacity-25"
+                                    cx="12"
+                                    cy="12"
+                                    r="10"
+                                    stroke="currentColor"
+                                    stroke-width="4"
+                                />
+
+                                <path
+                                    class="opacity-75"
+                                    fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+                                />
+                            </svg>
+
+
+                            <span>
+                                {{ loading ? 'Saving...' : 'Save Deal' }}
+                            </span>
+
+
+                            <svg
+                                v-if="!loading"
+                                xmlns="http://www.w3.org/2000/svg"
+                                class="h-4 w-4"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <path d="M5 12h14" />
+                                <path d="m12 5 7 7-7 7" />
+                            </svg>
+
+                        </button>
+
+                    </div>
 
                 </div>
 
