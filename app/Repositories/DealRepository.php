@@ -91,6 +91,16 @@ class DealRepository extends BaseRepository
     }
 
     /**
+     * Znajduje transakcje o podanych ID dostępne dla użytkownika.
+     */
+    public function findForCurrentUserByIds(array $ids): Collection
+    {
+        return $this->accessibleDeals()
+            ->whereIn('id', $ids)
+            ->get();
+    }
+
+    /**
      * Znajduje transakcję, do której użytkownik ma dostęp.
      */
     public function findForCurrentUser(int $id): ?Deal

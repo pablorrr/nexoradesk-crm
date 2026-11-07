@@ -5,6 +5,7 @@
         <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
 
             <!-- Dashboard Header -->
+            <!-- todo: spr system status  dzilanaie  w dashboard -->
             <header class="mb-8 animate-fade-up">
                 <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                     <div>

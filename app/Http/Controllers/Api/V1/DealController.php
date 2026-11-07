@@ -135,11 +135,23 @@ class DealController extends Controller
      */
     public function deleted(): JsonResponse
     {
-        $deals = $this->dealService->getDeletedDeals();
+        try {
+            $deals = $this->dealService->getDeletedDeals();
 
-        return response()->json([
-            'data' => DealResource::collection($deals),
-        ]);
+            return response()->json([
+                'data' => DealResource::collection($deals),
+            ]);
+        } catch (\Throwable $e) {
+            \Log::error('DELETED DEALS DISPLAY ERROR', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'user_id' => auth()->id(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            throw $e;
+        }
     }
 
     /**
@@ -147,19 +159,31 @@ class DealController extends Controller
      */
     public function bulkDestroy(Request $request): JsonResponse
     {
-        $validated = $request->validate([
-            'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['integer', 'distinct'],
-        ]);
+        try {
+            $validated = $request->validate([
+                'ids' => ['required', 'array', 'min:1'],
+                'ids.*' => ['integer', 'distinct'],
+            ]);
 
-        $deletedCount = $this->dealService->bulkDeleteDeals(
-            $validated['ids']
-        );
+            $deletedCount = $this->dealService->bulkDeleteDeals(
+                $validated['ids']
+            );
 
-        return response()->json([
-            'message' => "Usunięto {$deletedCount} deals.",
-            'deleted_count' => $deletedCount,
-        ]);
+            return response()->json([
+                'message' => "Usunięto {$deletedCount} deals.",
+                'deleted_count' => $deletedCount,
+            ]);
+        } catch (\Throwable $e) {
+            \Log::error('BULK DELETE DEALS ERROR', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'user_id' => auth()->id(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            throw $e;
+        }
     }
 
     /**

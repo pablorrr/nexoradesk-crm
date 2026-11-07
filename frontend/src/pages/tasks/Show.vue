@@ -2,258 +2,667 @@
     <div class="min-h-screen bg-slate-50">
         <Navigation />
 
-        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+        <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+
             <!-- Header -->
-            <div class="mb-10 animate-fade-up">
-                <div class="flex items-center justify-between gap-6">
+            <header class="mb-8 animate-fade-up">
+                <div class="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                     <div class="min-w-0">
-                        <h1 class="text-4xl font-bold tracking-tight text-slate-900">
-                            {{ task?.title || 'Task' }}
+                        <p class="mb-2 text-xs font-semibold uppercase tracking-[0.18em] text-indigo-600">
+                            CRM / Tasks
+                        </p>
+
+                        <h1 class="break-words text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+                            {{ task?.title || 'Task Details' }}
                         </h1>
 
-                        <p class="mt-3 text-lg text-slate-500">
-                            Task details and information.
+                        <p class="mt-2 text-sm leading-6 text-slate-500 sm:text-base">
+                            View task information, scheduling details and activity history.
                         </p>
                     </div>
 
                     <!-- Actions -->
-                    <div class="flex items-center gap-3 shrink-0">
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
                         <router-link
                             v-if="task"
                             :to="`/tasks/${task.id}/edit`"
-                            class="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-slate-700 border border-slate-200 shadow-sm hover:bg-slate-50 hover:border-indigo-200 hover:text-indigo-600 hover:-translate-y-0.5 transition duration-200"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-indigo-200 hover:bg-indigo-50/50 hover:text-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                         >
-                            <span class="text-base">✎</span>
-                            Edit
+                            <svg
+                                class="h-4 w-4"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="m16.862 4.487 2.651 2.651M7.5 16.5l.75-3.75L17.8 3.2a1.875 1.875 0 0 1 2.65 2.65l-9.55 9.55-3.4 1.1ZM5 20h14"
+                                />
+                            </svg>
+
+                            Edit Task
                         </router-link>
 
                         <router-link
                             to="/tasks"
-                            class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-200 hover:bg-indigo-700 hover:-translate-y-0.5 transition duration-200"
+                            class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:-translate-y-0.5 hover:bg-indigo-700 hover:shadow-indigo-600/30 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
                         >
-                            <span class="text-lg leading-none">←</span>
+                            <svg
+                                class="h-4 w-4"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.8"
+                                aria-hidden="true"
+                            >
+                                <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    d="M19 12H5m7 7-7-7 7-7"
+                                />
+                            </svg>
+
                             Back to Tasks
                         </router-link>
                     </div>
                 </div>
-            </div>
+            </header>
 
             <!-- Loading -->
-            <div
+            <section
                 v-if="loading"
-                class="crm-card p-10 text-center animate-fade-up"
+                class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm"
+                aria-live="polite"
             >
-                <div class="animate-pulse text-slate-500">
-                    Loading task...
+                <div class="flex flex-col items-center justify-center px-6 py-16 text-center">
+                    <div class="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+                        <svg
+                            class="h-6 w-6 animate-spin"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden="true"
+                        >
+                            <circle
+                                class="opacity-25"
+                                cx="12"
+                                cy="12"
+                                r="10"
+                                stroke="currentColor"
+                                stroke-width="4"
+                            />
+                            <path
+                                class="opacity-90"
+                                fill="currentColor"
+                                d="M4 12a8 8 0 0 1 8-8V0C5.373 0 0 5.373 0 12h4z"
+                            />
+                        </svg>
+                    </div>
+
+                    <h2 class="text-base font-semibold text-slate-900">
+                        Loading task
+                    </h2>
+
+                    <p class="mt-2 text-sm text-slate-500">
+                        Please wait while we retrieve the task details.
+                    </p>
                 </div>
-            </div>
+            </section>
 
             <!-- Error -->
-            <div
+            <section
                 v-else-if="error"
-                class="crm-card p-10 text-center animate-fade-up"
+                class="overflow-hidden rounded-2xl border border-red-200 bg-white shadow-sm"
             >
-                <div class="text-red-500 font-medium mb-4">
-                    Unable to load task.
+                <div class="px-6 py-12 text-center sm:px-10">
+                    <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+                        <svg
+                            class="h-7 w-7"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            aria-hidden="true"
+                        >
+                            <circle cx="12" cy="12" r="9" />
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M12 8v4m0 4h.01"
+                            />
+                        </svg>
+                    </div>
+
+                    <h2 class="text-lg font-semibold text-slate-900">
+                        Unable to load task
+                    </h2>
+
+                    <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+                        The task could not be found or an error occurred while loading its information.
+                    </p>
+
+                    <router-link
+                        to="/tasks"
+                        class="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                    >
+                        <svg
+                            class="h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            aria-hidden="true"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M19 12H5m7 7-7-7 7-7"
+                            />
+                        </svg>
+
+                        Back to Tasks
+                    </router-link>
                 </div>
+            </section>
 
-                <p class="text-sm text-slate-500 mb-6">
-                    The task could not be found or an error occurred while loading it.
-                </p>
-
-                <router-link
-                    to="/tasks"
-                    class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-white font-semibold shadow-lg shadow-indigo-200 hover:bg-indigo-700 transition"
-                >
-                    <span>←</span>
-                    Back to Tasks
-                </router-link>
-            </div>
-
-            <!-- Task -->
+            <!-- Task Details -->
             <div
                 v-else-if="task"
                 class="space-y-6 animate-fade-up"
             >
-                <!-- Task information -->
-                <div class="crm-card p-8">
-                    <!-- Task heading -->
-                    <div class="flex items-center gap-5 mb-8">
-                        <div class="h-16 w-16 rounded-2xl bg-indigo-100 flex items-center justify-center text-indigo-600 text-2xl font-bold">
-                            ✓
-                        </div>
+                <!-- Task Overview -->
+                <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
 
-                        <div class="min-w-0">
-                            <h2 class="text-2xl font-bold text-slate-900">
-                                {{ task.title }}
-                            </h2>
+                    <!-- Task Identity -->
+                    <div class="border-b border-slate-100 px-5 py-6 sm:px-8 sm:py-8">
+                        <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
+                            <div class="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+                                <svg
+                                    class="h-8 w-8"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4"
+                                    />
+                                </svg>
+                            </div>
 
-                            <p class="text-slate-500 mt-1">
-                                Task information
-                            </p>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <h2 class="break-words text-2xl font-bold tracking-tight text-slate-900">
+                                        {{ task.title }}
+                                    </h2>
+
+                                    <span class="inline-flex items-center rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/10">
+                                        Task
+                                    </span>
+                                </div>
+
+                                <p class="mt-2 text-sm text-slate-500">
+                                    Task information and current status.
+                                </p>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Information -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- Status -->
-                        <div>
-                            <p class="text-sm font-medium text-slate-500 mb-2">
-                                Status
-                            </p>
+                    <!-- Task Information -->
+                    <div class="px-5 py-7 sm:px-8 sm:py-8">
+                        <div class="mb-6">
+                            <h3 class="text-base font-semibold text-slate-900">
+                                Task Information
+                            </h3>
 
-                            <span class="inline-flex rounded-full bg-indigo-100 px-3 py-1 text-xs font-medium text-indigo-700">
-                                {{ statusLabel(task.status) }}
-                            </span>
-                        </div>
-
-                        <!-- Priority -->
-                        <div>
-                            <p class="text-sm font-medium text-slate-500 mb-2">
-                                Priority
-                            </p>
-
-                            <span
-                                :class="priorityClasses(task.priority)"
-                                class="inline-flex rounded-full px-3 py-1 text-xs font-medium"
-                            >
-                                {{ priorityLabel(task.priority) }}
-                            </span>
-                        </div>
-
-                        <!-- Due Date -->
-                        <div>
-                            <p class="text-sm font-medium text-slate-500 mb-2">
-                                Due date
-                            </p>
-
-                            <p class="text-slate-900">
-                                {{ formatDate(task.due_date) }}
+                            <p class="mt-1 text-sm text-slate-500">
+                                Status, priority and scheduling information.
                             </p>
                         </div>
 
-                        <!-- Completed -->
-                        <div>
-                            <p class="text-sm font-medium text-slate-500 mb-2">
-                                Completed
-                            </p>
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
 
-                            <p class="text-slate-900">
-                                {{ formatDate(task.completed_at) }}
-                            </p>
-                        </div>
+                            <!-- Status -->
+                            <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-5">
+                                <div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+                                    <svg
+                                        class="h-4 w-4"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        aria-hidden="true"
+                                    >
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="m8 12 2.5 2.5L16 9"
+                                        />
+                                    </svg>
+                                </div>
 
-                        <!-- Company -->
-                        <div>
-                            <p class="text-sm font-medium text-slate-500 mb-2">
-                                Company
-                            </p>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                    Status
+                                </p>
 
-                            <p class="text-slate-900">
-                                {{ task.company?.name || '-' }}
-                            </p>
-                        </div>
+                                <div class="mt-2">
+                                    <span class="inline-flex rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
+                                        {{ statusLabel(task.status) }}
+                                    </span>
+                                </div>
+                            </div>
 
-                        <!-- Contact -->
-                        <div>
-                            <p class="text-sm font-medium text-slate-500 mb-2">
-                                Contact
-                            </p>
+                            <!-- Priority -->
+                            <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-5">
+                                <div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                                    <svg
+                                        class="h-4 w-4"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M5 21V5m0 0c5-4 9 4 14 0v10c-5 4-9-4-14 0"
+                                        />
+                                    </svg>
+                                </div>
 
-                            <p class="text-slate-900">
-                                {{ task.contact?.name || '-' }}
-                            </p>
-                        </div>
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                    Priority
+                                </p>
 
-                        <!-- Deal -->
-                        <div>
-                            <p class="text-sm font-medium text-slate-500 mb-2">
-                                Deal
-                            </p>
+                                <div class="mt-2">
+                                    <span
+                                        :class="priorityClasses(task.priority)"
+                                        class="inline-flex rounded-full px-3 py-1 text-xs font-semibold"
+                                    >
+                                        {{ priorityLabel(task.priority) }}
+                                    </span>
+                                </div>
+                            </div>
 
-                            <p class="text-slate-900">
-                                {{ task.deal?.name || '-' }}
-                            </p>
+                            <!-- Due Date -->
+                            <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-5">
+                                <div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                                    <svg
+                                        class="h-4 w-4"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        aria-hidden="true"
+                                    >
+                                        <rect x="3" y="5" width="18" height="16" rx="2" />
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M16 3v4M8 3v4M3 10h18"
+                                        />
+                                    </svg>
+                                </div>
+
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                    Due Date
+                                </p>
+
+                                <p class="mt-2 break-words text-sm font-semibold text-slate-900">
+                                    {{ formatDate(task.due_date) }}
+                                </p>
+                            </div>
+
+                            <!-- Completed -->
+                            <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-5">
+                                <div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                                    <svg
+                                        class="h-4 w-4"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        aria-hidden="true"
+                                    >
+                                        <circle cx="12" cy="12" r="9" />
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="m8 12 2.5 2.5L16 9"
+                                        />
+                                    </svg>
+                                </div>
+
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                    Completed
+                                </p>
+
+                                <p class="mt-2 break-words text-sm font-semibold text-slate-900">
+                                    {{ formatDate(task.completed_at) }}
+                                </p>
+                            </div>
+
+                            <!-- Company -->
+                            <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-5">
+                                <div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-purple-50 text-purple-600">
+                                    <svg
+                                        class="h-4 w-4"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-5h6v5"
+                                        />
+                                    </svg>
+                                </div>
+
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                    Company
+                                </p>
+
+                                <p class="mt-2 break-words text-sm font-semibold text-slate-900">
+                                    {{ task.company?.name || '-' }}
+                                </p>
+                            </div>
+
+                            <!-- Contact -->
+                            <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-5">
+                                <div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                                    <svg
+                                        class="h-4 w-4"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        aria-hidden="true"
+                                    >
+                                        <circle cx="12" cy="8" r="4" />
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M5 21a7 7 0 0 1 14 0"
+                                        />
+                                    </svg>
+                                </div>
+
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                    Contact
+                                </p>
+
+                                <p class="mt-2 break-words text-sm font-semibold text-slate-900">
+                                    {{ task.contact?.name || '-' }}
+                                </p>
+                            </div>
+
+                            <!-- Deal -->
+                            <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-5">
+                                <div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                                    <svg
+                                        class="h-4 w-4"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M3 7h18l-2 13H5L3 7Z"
+                                        />
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M8 7a4 4 0 0 1 8 0"
+                                        />
+                                    </svg>
+                                </div>
+
+                                <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                    Deal
+                                </p>
+
+                                <p class="mt-2 break-words text-sm font-semibold text-slate-900">
+                                    {{ task.deal?.name || '-' }}
+                                </p>
+                            </div>
                         </div>
 
                         <!-- Description -->
                         <div
                             v-if="task.description"
-                            class="md:col-span-2"
+                            class="mt-6 rounded-xl border border-slate-100 bg-white p-5 sm:p-6"
                         >
-                            <p class="text-sm font-medium text-slate-500 mb-2">
-                                Description
-                            </p>
+                            <div class="mb-3 flex items-center gap-3">
+                                <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+                                    <svg
+                                        class="h-4 w-4"
+                                        viewBox="0 0 24 24"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.8"
+                                        aria-hidden="true"
+                                    >
+                                        <path
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"
+                                        />
+                                    </svg>
+                                </div>
 
-                            <p class="text-slate-700 whitespace-pre-line leading-relaxed">
+                                <h3 class="text-sm font-semibold text-slate-900">
+                                    Description
+                                </h3>
+                            </div>
+
+                            <p class="whitespace-pre-line break-words text-sm leading-7 text-slate-600">
                                 {{ task.description }}
                             </p>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                <!-- Metadata -->
-                <div class="crm-card p-8">
-                    <h3 class="text-lg font-semibold text-slate-900 mb-6">
-                        Task Metadata
-                    </h3>
+                <!-- Task Metadata -->
+                <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                    <div class="border-b border-slate-100 px-5 py-5 sm:px-8">
+                        <div class="flex items-start gap-4">
+                            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+                                <svg
+                                    class="h-5 w-5"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    aria-hidden="true"
+                                >
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M12 7v5l3 2"
+                                    />
+                                </svg>
+                            </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div>
-                            <p class="text-sm font-medium text-slate-500 mb-2">
+                            <div>
+                                <h2 class="text-base font-semibold text-slate-900">
+                                    Task Metadata
+                                </h2>
+
+                                <p class="mt-1 text-sm leading-6 text-slate-500">
+                                    Information about task creation and recent updates.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2 sm:p-8">
+                        <!-- Created -->
+                        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-5">
+                            <div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                                <svg
+                                    class="h-4 w-4"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M12 8v4l3 2m6-2a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"
+                                    />
+                                </svg>
+                            </div>
+
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
                                 Created
                             </p>
 
-                            <p class="text-slate-900">
+                            <p class="mt-2 break-words text-sm font-semibold text-slate-900">
                                 {{ formatDate(task.created_at) }}
                             </p>
                         </div>
 
-                        <div>
-                            <p class="text-sm font-medium text-slate-500 mb-2">
-                                Last updated
+                        <!-- Last Updated -->
+                        <div class="rounded-xl border border-slate-100 bg-slate-50/70 p-5">
+                            <div class="mb-3 flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                                <svg
+                                    class="h-4 w-4"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    aria-hidden="true"
+                                >
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M20 7v5h-5M4 17v-5h5m11-5a8 8 0 0 0-14-2L4 7m16 10-2 2a8 8 0 0 1-14-2"
+                                    />
+                                </svg>
+                            </div>
+
+                            <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                                Last Updated
                             </p>
 
-                            <p class="text-slate-900">
+                            <p class="mt-2 break-words text-sm font-semibold text-slate-900">
                                 {{ formatDate(task.updated_at) }}
                             </p>
                         </div>
                     </div>
-                </div>
+                </section>
 
                 <!-- Activity Timeline -->
-                <div class="crm-card p-8">
-                    <div class="mb-6">
-                        <h2 class="text-xl font-bold text-slate-900">
-                            Activity Timeline
-                        </h2>
+                <section class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                    <div class="border-b border-slate-100 px-5 py-5 sm:px-8">
+                        <div class="flex items-start gap-4">
+                            <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 ring-1 ring-indigo-100">
+                                <svg
+                                    class="h-5 w-5"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.8"
+                                    aria-hidden="true"
+                                >
+                                    <circle cx="12" cy="12" r="9" />
+                                    <path
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        d="M12 7v5l3 2"
+                                    />
+                                </svg>
+                            </div>
 
-                        <p class="mt-1 text-sm text-slate-500">
-                            History of changes and activities related to this task.
-                        </p>
+                            <div>
+                                <h2 class="text-base font-semibold text-slate-900">
+                                    Activity Timeline
+                                </h2>
+
+                                <p class="mt-1 text-sm leading-6 text-slate-500">
+                                    A history of activities and changes related to this task.
+                                </p>
+                            </div>
+                        </div>
                     </div>
 
-                    <ActivityTimeline :task-id="task.id" />
-                </div>
+                    <div class="p-5 sm:p-8">
+                        <ActivityTimeline :task-id="task.id" />
+                    </div>
+                </section>
             </div>
 
-            <!-- Not found -->
-            <div
+            <!-- Not Found -->
+            <section
                 v-else
-                class="crm-card p-10 text-center animate-fade-up"
+                class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm"
             >
-                <div class="text-slate-500 mb-6">
-                    Task not found.
-                </div>
+                <div class="px-6 py-12 text-center">
+                    <div class="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+                        <svg
+                            class="h-7 w-7"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.7"
+                            aria-hidden="true"
+                        >
+                            <circle cx="11" cy="11" r="7" />
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="m16 16 4 4"
+                            />
+                        </svg>
+                    </div>
 
-                <router-link
-                    to="/tasks"
-                    class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-white font-semibold shadow-lg shadow-indigo-200 hover:bg-indigo-700 transition"
-                >
-                    <span>←</span>
-                    Back to Tasks
-                </router-link>
-            </div>
+                    <h2 class="text-lg font-semibold text-slate-900">
+                        Task not found
+                    </h2>
+
+                    <p class="mt-2 text-sm text-slate-500">
+                        The requested task is not available.
+                    </p>
+
+                    <router-link
+                        to="/tasks"
+                        class="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                    >
+                        <svg
+                            class="h-4 w-4"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            aria-hidden="true"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M19 12H5m7 7-7-7 7-7"
+                            />
+                        </svg>
+
+                        Back to Tasks
+                    </router-link>
+                </div>
+            </section>
         </main>
     </div>
 </template>

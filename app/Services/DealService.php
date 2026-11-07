@@ -444,9 +444,7 @@ class DealService
     public function bulkDeleteDeals(array $ids): int
     {
         $deals = $this->dealRepository
-            ->forCurrentUser()
-            ->whereIn('id', $ids)
-            ->get();
+            ->findForCurrentUserByIds($ids);
 
         foreach ($deals as $deal) {
             $deal->delete();
