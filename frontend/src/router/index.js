@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router';
+import { useAuthStore } from '../stores/auth';
 
 const routes = [
     {
@@ -143,6 +144,7 @@ const routes = [
         component: () => import('../pages/Calendar/Index.vue'),
         meta: { requiresAuth: true },
     },
+
     // Reports
     {
         path: '/reports',
@@ -159,19 +161,17 @@ const router = createRouter({
 
 // Authentication guard
 router.beforeEach((to) => {
-    const token = sessionStorage.getItem('auth_token');
+    const authStore = useAuthStore();
 
-    // Użytkownik niezalogowany
-    // próbuje wejść na chronioną stronę
-    if (to.meta.requiresAuth && !token) {
+    // Użytkownik niezalogowany próbuje wejść na chronioną stronę.
+    if (to.meta.requiresAuth && !authStore.isAuthenticated) {
         return '/login';
     }
 
-    // Użytkownik zalogowany
-    // próbuje wejść na login/register
+    // Zalogowany użytkownik próbuje wejść na login/register.
     if (
         (to.name === 'Login' || to.name === 'Register') &&
-        token
+        authStore.isAuthenticated
     ) {
         return '/';
     }

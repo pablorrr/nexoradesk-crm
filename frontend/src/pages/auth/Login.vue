@@ -264,7 +264,6 @@ async function handleLogin() {
     try {
         const response = await authApi.login(form.value);
 
-        authStore.setToken(response.data.data.token);
         authStore.setUser(response.data.data.user);
 
         await router.push('/');

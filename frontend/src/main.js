@@ -12,27 +12,20 @@ const app = createApp(App);
 const pinia = createPinia();
 
 app.use(pinia);
-app.use(router);
 
-const authStore = useAuthStore();
+const authStore = useAuthStore(pinia);
 
 async function restoreUser() {
-    const token = sessionStorage.getItem('auth_token');
-
-    if (!token) {
-        return;
-    }
-
     try {
         const response = await authApi.user();
 
         authStore.setUser(response.data.data.user);
     } catch (error) {
-        console.error('User restore error:', error);
         authStore.logout();
     }
 }
 
 restoreUser().finally(() => {
+    app.use(router);
     app.mount('#app');
 });

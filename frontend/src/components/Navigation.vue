@@ -220,6 +220,8 @@ const route = useRoute();
 
 const searchQuery = ref('');
 const mobileMenuOpen = ref(false);
+const loggingOut = ref(false);
+
 let searchTimeout = null;
 
 const navigationItems = [
@@ -281,7 +283,10 @@ const currentPageLabel = computed(() => {
 
 const userInitials = computed(() => {
     const name = authStore.user?.name?.trim();
-    if (!name) return 'U';
+
+    if (!name) {
+        return 'U';
+    }
 
     return name
         .split(/\s+/)
@@ -292,7 +297,10 @@ const userInitials = computed(() => {
 });
 
 function isActive(item) {
-    if (item.to === '/') return route.path === '/';
+    if (item.to === '/') {
+        return route.path === '/';
+    }
+
     return route.path === item.to || route.path.startsWith(`${item.to}/`);
 }
 
@@ -341,13 +349,20 @@ function openTask(id) {
 }
 
 async function handleLogout() {
+    if (loggingOut.value) {
+        return;
+    }
+
+    loggingOut.value = true;
+
     try {
         await authApi.logout();
     } catch (error) {
         console.error('Logout error:', error);
     } finally {
         authStore.logout();
-        router.push('/login');
+        await router.push('/login');
+        loggingOut.value = false;
     }
 }
 

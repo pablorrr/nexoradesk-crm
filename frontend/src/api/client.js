@@ -1,51 +1,18 @@
 import axios from 'axios';
 
 const apiClient = axios.create({
-    baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1',
+    baseURL: import.meta.env.VITE_API_URL || 'http://127.0.0.1:8000/api/v1',
 
     headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
     },
 
+    // Obsługa ciasteczek sesyjnych.
     withCredentials: true,
+
+    // Automatyczne przesyłanie tokenu CSRF.
+    withXSRFToken: true,
 });
-
-// Request interceptor
-apiClient.interceptors.request.use(
-    (config) => {
-        const token = sessionStorage.getItem('auth_token');
-
-        if (token) {
-            config.headers.Authorization = `Bearer ${token}`;
-        }
-
-        return config;
-    },
-
-    (error) => {
-        return Promise.reject(error);
-    }
-);
-
-// Response interceptor
-apiClient.interceptors.response.use(
-    (response) => {
-        return response;
-    },
-
-    (error) => {
-        if (error.response?.status === 401) {
-            sessionStorage.removeItem('auth_token');
-
-            // Przekierowanie tylko gdy nie jesteśmy już na loginie
-            if (window.location.pathname !== '/login') {
-                window.location.replace('/login');
-            }
-        }
-
-        return Promise.reject(error);
-    }
-);
 
 export default apiClient;

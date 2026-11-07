@@ -26,7 +26,7 @@ use App\Http\Controllers\Api\V1\ReportController;
 // API Version 1
 Route::prefix('v1')->group(function () {
 
-    // Auth routes
+    // Auth routes - Vue SPA (session authentication)
     Route::post('/register', [
         AuthController::class,
         'register',
@@ -35,6 +35,17 @@ Route::prefix('v1')->group(function () {
     Route::post('/login', [
         AuthController::class,
         'login',
+    ]);
+
+    // Auth routes - mobile apps and external integrations (Bearer Token)
+    Route::post('/register/token', [
+        AuthController::class,
+        'registerToken',
+    ]);
+
+    Route::post('/login/token', [
+        AuthController::class,
+        'loginToken',
     ]);
 
     Route::post('/logout', [

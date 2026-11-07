@@ -354,7 +354,6 @@ async function handleRegister() {
     try {
         const response = await authApi.register(form.value);
 
-        authStore.setToken(response.data.data.token);
         authStore.setUser(response.data.data.user);
 
         await router.push('/');

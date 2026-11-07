@@ -13,7 +13,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class CompanyController extends Controller
-{
+{//todo: spraedz jeszcze raz role userow oraz dostepnosc do zasobow wg roli!!!
     private CompanyService $companyService;
 
     private ActivityService $activityService;

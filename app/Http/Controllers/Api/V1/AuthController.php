@@ -8,25 +8,63 @@ use App\Http\Requests\RegisterRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
-    // TODO: W końcowej fazie projektu rozważyć Session Auth dla przeglądarki,
-    // zachowując Bearer Token dla klientów mobilnych i zewnętrznych.
     // TODO: Przed publikacją wersji Free przeprowadzić research konkurencyjnych CRM.
 
+    /**
+     * Rejestracja użytkownika w aplikacji przeglądarkowej.
+     */
     public function register(RegisterRequest $request): JsonResponse
+    {
+        $user = $this->createUser($request->validated());
+
+        Auth::login($user);
+        $request->session()->regenerate();
+
+        return response()->json([
+            'data' => [
+                'user' => $this->userData($user),
+            ],
+        ], 201);
+    }
+
+    /**
+     * Logowanie użytkownika w aplikacji przeglądarkowej.
+     */
+    public function login(LoginRequest $request): JsonResponse
     {
         $validated = $request->validated();
 
-        $user = User::create([
-            'name' => $validated['name'],
+        if (!Auth::attempt([
             'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-            'role' => 'employee',
+            'password' => $validated['password'],
+        ])) {
+            throw ValidationException::withMessages([
+                'email' => ['The provided credentials are incorrect.'],
+            ]);
+        }
+
+        $request->session()->regenerate();
+
+        return response()->json([
+            'data' => [
+                'user' => $this->userData(Auth::user()),
+            ],
         ]);
+    }
+
+    /**
+     * Rejestracja użytkownika i wydanie tokenu Bearer.
+     */
+    public function registerToken(RegisterRequest $request): JsonResponse
+    {
+        $user = $this->createUser($request->validated());
 
         $token = $user->createToken('api-token')->plainTextToken;
 
@@ -38,7 +76,10 @@ class AuthController extends Controller
         ], 201);
     }
 
-    public function login(LoginRequest $request): JsonResponse
+    /**
+     * Logowanie i wydanie tokenu Bearer.
+     */
+    public function loginToken(LoginRequest $request): JsonResponse
     {
         $validated = $request->validated();
 
@@ -60,15 +101,32 @@ class AuthController extends Controller
         ]);
     }
 
+    /**
+     * Wylogowanie użytkownika.
+     */
     public function logout(Request $request): JsonResponse
     {
-        $request->user()->currentAccessToken()->delete();
+        $token = $request->user()->currentAccessToken();
+
+        if ($token instanceof PersonalAccessToken) {
+            // Wylogowanie klienta korzystającego z tokenu Bearer.
+            $token->delete();
+        } else {
+            // Wylogowanie użytkownika korzystającego z sesji.
+            Auth::guard('web')->logout();
+
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
 
         return response()->json([
             'message' => 'Logged out successfully',
         ]);
     }
 
+    /**
+     * Pobranie danych zalogowanego użytkownika.
+     */
     public function user(Request $request): JsonResponse
     {
         return response()->json([
@@ -76,6 +134,23 @@ class AuthController extends Controller
                 'user' => $this->userData($request->user()),
             ],
         ]);
+    }
+
+    /**
+     * Utworzenie nowego użytkownika.
+     */
+    private function createUser(array $validated): User
+    {
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        $user->role = 'employee';
+        $user->save();
+
+        return $user;
     }
 
     /**
