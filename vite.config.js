@@ -4,6 +4,8 @@ import tailwindcss from '@tailwindcss/vite';
 import vue from '@vitejs/plugin-vue';
 
 export default defineConfig({
+    base: './',
+
     plugins: [
         laravel({
             input: ['frontend/src/main.js'],
@@ -12,6 +14,7 @@ export default defineConfig({
         tailwindcss(),
         vue(),
     ],
+
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

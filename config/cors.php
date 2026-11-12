@@ -7,8 +7,9 @@ return [
     | Cross-Origin Resource Sharing (CORS) Configuration
     |--------------------------------------------------------------------------
     |
-    | Here you may configure your settings for cross-origin resource sharing.
-    | This is required because Vue frontend communicates with Laravel API.
+    | Vue komunikuje się z Laravel API. W development korzystamy z Vite,
+    | natomiast w wersji produkcyjnej frontend i backend działają
+    | pod tym samym adresem, więc dodatkowy CORS nie jest wymagany.
     |
     */
 
@@ -17,9 +18,7 @@ return [
         'sanctum/csrf-cookie',
     ],
 
-    'allowed_methods' => [
-        '*',
-    ],
+    'allowed_methods' => ['*'],
 
     'allowed_origins' => [
         'http://127.0.0.1:5173',
@@ -28,9 +27,7 @@ return [
 
     'allowed_origins_patterns' => [],
 
-    'allowed_headers' => [
-        '*',
-    ],
+    'allowed_headers' => ['*'],
 
     'exposed_headers' => [],
 

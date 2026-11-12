@@ -237,6 +237,7 @@
 </template>
 
 <script setup>
+console.log('LOGIN COMPONENT LOADED');
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { useAuthStore } from '../../stores/auth';
@@ -266,8 +267,14 @@ async function handleLogin() {
 
         authStore.setUser(response.data.data.user);
 
+        console.log('USER:', authStore.user);
+
+        console.log('Przed przekierowaniem');
         await router.push('/');
+        console.log('Po przekierowaniu:', router.currentRoute.value.fullPath);
     } catch (err) {
+        console.error('Login error:', err);
+
         error.value =
             err.response?.data?.message ||
             'Login failed. Please check your credentials.';

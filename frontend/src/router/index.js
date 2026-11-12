@@ -154,8 +154,17 @@ const routes = [
     },
 ];
 
+// Automatyczne ustalenie katalogu instalacji CRM.
+const appUrl = document
+    .querySelector('meta[name="app-url"]')
+    ?.getAttribute('content');
+
+const routerBase = appUrl
+    ? `${new URL(appUrl).pathname.replace(/\/+$/, '')}/`
+    : '/';
+
 const router = createRouter({
-    history: createWebHistory(),
+    history: createWebHistory(routerBase),
     routes,
 });
 

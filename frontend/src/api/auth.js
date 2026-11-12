@@ -1,13 +1,10 @@
-import apiClient from './client';
+import apiClient, { appUrl } from './client';
 
 // Pobranie ciasteczka CSRF z Laravel Sanctum.
 async function ensureCsrfCookie() {
-    const backendUrl = new URL(
-        '/sanctum/csrf-cookie',
-        apiClient.defaults.baseURL
-    ).toString();
+    const csrfUrl = `${appUrl}/sanctum/csrf-cookie`;
 
-    await apiClient.get(backendUrl);
+    await apiClient.get(csrfUrl);
 }
 
 export default {
