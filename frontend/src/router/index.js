@@ -7,13 +7,11 @@ const routes = [
         name: 'Login',
         component: () => import('../pages/auth/Login.vue'),
     },
-
     {
         path: '/register',
         name: 'Register',
         component: () => import('../pages/auth/Register.vue'),
     },
-
     {
         path: '/',
         name: 'Dashboard',
@@ -28,21 +26,18 @@ const routes = [
         component: () => import('../pages/contacts/Index.vue'),
         meta: { requiresAuth: true },
     },
-
     {
         path: '/contacts/create',
         name: 'ContactCreate',
         component: () => import('../pages/contacts/Create.vue'),
         meta: { requiresAuth: true },
     },
-
     {
         path: '/contacts/:id/edit',
         name: 'ContactEdit',
         component: () => import('../pages/contacts/Edit.vue'),
         meta: { requiresAuth: true },
     },
-
     {
         path: '/contacts/:id',
         name: 'ContactShow',
@@ -57,21 +52,18 @@ const routes = [
         component: () => import('../pages/companies/Index.vue'),
         meta: { requiresAuth: true },
     },
-
     {
         path: '/companies/create',
         name: 'CompanyCreate',
         component: () => import('../pages/companies/Create.vue'),
         meta: { requiresAuth: true },
     },
-
     {
         path: '/companies/:id/edit',
         name: 'CompanyEdit',
         component: () => import('../pages/companies/Edit.vue'),
         meta: { requiresAuth: true },
     },
-
     {
         path: '/companies/:id',
         name: 'CompanyShow',
@@ -86,21 +78,18 @@ const routes = [
         component: () => import('../pages/deals/Index.vue'),
         meta: { requiresAuth: true },
     },
-
     {
         path: '/deals/create',
         name: 'DealCreate',
         component: () => import('../pages/deals/Create.vue'),
         meta: { requiresAuth: true },
     },
-
     {
         path: '/deals/:id/edit',
         name: 'DealEdit',
         component: () => import('../pages/deals/Edit.vue'),
         meta: { requiresAuth: true },
     },
-
     {
         path: '/deals/:id',
         name: 'DealShow',
@@ -112,28 +101,25 @@ const routes = [
     {
         path: '/tasks',
         name: 'Tasks',
-        component: () => import('../pages/Tasks/Index.vue'),
+        component: () => import('../pages/tasks/Index.vue'),
         meta: { requiresAuth: true },
     },
-
     {
         path: '/tasks/create',
         name: 'TaskCreate',
-        component: () => import('../pages/Tasks/Create.vue'),
+        component: () => import('../pages/tasks/Create.vue'),
         meta: { requiresAuth: true },
     },
-
     {
         path: '/tasks/:id/edit',
         name: 'TaskEdit',
-        component: () => import('../pages/Tasks/Edit.vue'),
+        component: () => import('../pages/tasks/Edit.vue'),
         meta: { requiresAuth: true },
     },
-
     {
         path: '/tasks/:id',
         name: 'TaskShow',
-        component: () => import('../pages/Tasks/Show.vue'),
+        component: () => import('../pages/tasks/Show.vue'),
         meta: { requiresAuth: true },
     },
 
@@ -141,7 +127,7 @@ const routes = [
     {
         path: '/calendar',
         name: 'Calendar',
-        component: () => import('../pages/Calendar/Index.vue'),
+        component: () => import('../pages/calendar/Index.vue'),
         meta: { requiresAuth: true },
     },
 
@@ -149,8 +135,19 @@ const routes = [
     {
         path: '/reports',
         name: 'Reports',
-        component: () => import('../pages/Reports/Index.vue'),
+        component: () => import('../pages/reports/Index.vue'),
         meta: { requiresAuth: true },
+    },
+
+    // Uninstall
+    {
+        path: '/settings/uninstall',
+        name: 'Uninstall',
+        component: () => import('../pages/settings/Uninstall.vue'),
+        meta: {
+            requiresAuth: true,
+            requiresAdmin: true,
+        },
     },
 ];
 
@@ -172,12 +169,10 @@ const router = createRouter({
 router.beforeEach((to) => {
     const authStore = useAuthStore();
 
-    // Użytkownik niezalogowany próbuje wejść na chronioną stronę.
     if (to.meta.requiresAuth && !authStore.isAuthenticated) {
         return '/login';
     }
 
-    // Zalogowany użytkownik próbuje wejść na login/register.
     if (
         (to.name === 'Login' || to.name === 'Register') &&
         authStore.isAuthenticated
@@ -185,7 +180,12 @@ router.beforeEach((to) => {
         return '/';
     }
 
+    // Dostęp do deinstalatora wyłącznie dla Admina.
+    if (to.meta.requiresAdmin && authStore.user?.role !== 'admin') {
+        return '/';
+    }
+
     return true;
 });
-
+console.log('[ROUTER TEST]', router.resolve('/settings/uninstall'));
 export default router;

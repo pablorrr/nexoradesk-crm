@@ -5,7 +5,16 @@
         <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
 
             <!-- Dashboard Header -->
-            <!-- todo: spr system status  dzilanaie  w dashboard -->
+            <!-- todo: uzupelnij dashboard o system status w momencie gdy aplikacja juz bedzie w sieci ale bedzie robudowywana -->
+            <!-- todo: zrob build  wszytskich plikow tak aby byly gotowe na produjcji ale tona samym koncu w finalnych pracach -->
+            <!-- todo:  w dashboardzie powinny byc  mozliwwosci rejrstrowania dodoawania nowych userow ale wg rol,
+            brak mozliwosci rejestrwoanai sie dla koazdego bez uprzedniego logowania sie-->
+            <!-- todo: wwwerrsji na produkcje usun plik env.copy -->
+            <!-- todo: koniecznosc testowania na online produkcji-->
+            <!-- todo: przygotowqanie dokumentacji do aplikacji readme-->
+            <!-- todo: koniecznosc reorganizacji struktury folderow zmany sciezek na produkcji produkcji-->
+            <!-- todo: -usuniecie w wersjii produkcyjnej unit testow
+            debug true w env  env.copy ,insttaaltion.lock, oraz seederow -->
             <header class="mb-8 animate-fade-up">
                 <div class="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
                     <div>
@@ -26,11 +35,17 @@
                         </p>
                     </div>
 
-                    <!-- System Status -->
-                    <div class="inline-flex w-fit items-center gap-3 rounded-2xl border border-slate-200/80 bg-white px-4 py-3 shadow-sm">
-                        <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50">
+                    <!-- Dashboard Actions -->
+                    <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+
+                        <!-- Uninstall Button - Admin Only -->
+                        <router-link
+                            v-if="authStore.user?.role === 'admin'"
+                            to="/settings/uninstall"
+                            class="inline-flex items-center justify-center gap-2 rounded-2xl border border-red-200 bg-white px-4 py-3 text-sm font-semibold text-red-600 shadow-sm transition hover:border-red-300 hover:bg-red-50 hover:text-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+                        >
                             <svg
-                                class="h-5 w-5 text-emerald-600"
+                                class="h-5 w-5"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -40,25 +55,12 @@
                                 <path
                                     stroke-linecap="round"
                                     stroke-linejoin="round"
-                                    d="M9 12.75 11.25 15 15 9.75"
+                                    d="M3 6h18M8 6V4h8v2m-9 0 1 14h8l1-14M10 10v6m4-6v6"
                                 />
-                                <circle cx="12" cy="12" r="9" />
                             </svg>
-                        </span>
 
-                        <div>
-                            <p class="text-xs font-medium text-slate-500">
-                                System status
-                            </p>
-
-                            <div class="mt-1 flex items-center gap-2">
-                                <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
-
-                                <span class="text-sm font-semibold text-slate-800">
-                                    System Online
-                                </span>
-                            </div>
-                        </div>
+                            Uninstall CRM
+                        </router-link>
                     </div>
                 </div>
             </header>
@@ -528,6 +530,9 @@ import { useContactsStore } from '../stores/contacts';
 import { useCompaniesStore } from '../stores/companies';
 import { useDealsStore } from '../stores/deals';
 import { useTasksStore } from '../stores/tasks';
+import { useAuthStore } from '../stores/auth';
+
+const authStore = useAuthStore();
 
 const contactsStore = useContactsStore();
 const companiesStore = useCompaniesStore();

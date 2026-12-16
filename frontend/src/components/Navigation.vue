@@ -51,6 +51,23 @@
                 </router-link>
             </nav>
 
+            <nav v-if="authStore.user?.role === 'admin'" class="crm-nav-list mt-3">
+                <router-link
+                    to="/settings/uninstall"
+                    class="crm-nav-link"
+                    :class="{ 'crm-nav-link-active': route.path === '/settings/uninstall' }"
+                    @click="mobileMenuOpen = false"
+                >
+                    <span class="crm-nav-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 11v5m4-5v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </span>
+                    <span>Odinstaluj CRM</span>
+                    <span v-if="route.path === '/settings/uninstall'" class="crm-nav-active-dot"></span>
+                </router-link>
+            </nav>
+
             <div class="crm-sidebar-bottom">
                 <div class="crm-sidebar-tip">
                     <div class="crm-tip-icon">
@@ -277,6 +294,10 @@ const hasResults = computed(() => (
 ));
 
 const currentPageLabel = computed(() => {
+    if (route.path === '/settings/uninstall' && authStore.user?.role === 'admin') {
+        return 'Odinstaluj CRM';
+    }
+
     const matched = navigationItems.find((item) => isActive(item));
     return matched?.label || 'Workspace';
 });

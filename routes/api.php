@@ -11,22 +11,12 @@ use App\Http\Controllers\Api\V1\TaskController;
 use App\Http\Controllers\Api\V1\ActivityController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\ReportController;
-
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where the API routes for your application are registered.
-| These routes are loaded by the RouteServiceProvider and assigned
-| to the "api" middleware group.
-|
-*/
+use App\Http\Controllers\Api\V1\UninstallController;
 
 // API Version 1
 Route::prefix('v1')->group(function () {
 
-    // Auth routes - Vue SPA (session authentication)
+    // Auth routes - Vue SPA
     Route::post('/register', [
         AuthController::class,
         'register',
@@ -37,7 +27,7 @@ Route::prefix('v1')->group(function () {
         'login',
     ]);
 
-    // Auth routes - mobile apps and external integrations (Bearer Token)
+    // Bearer Token
     Route::post('/register/token', [
         AuthController::class,
         'registerToken',
@@ -59,7 +49,14 @@ Route::prefix('v1')->group(function () {
     ])->middleware('auth:sanctum');
 
 
-    // Contacts routes
+    // Uninstall CRM - tylko administrator
+    Route::post('/uninstall', [
+        UninstallController::class,
+        'destroy',
+    ])->middleware('auth:sanctum');
+
+
+    // Contacts
     Route::get('/contacts/deleted', [
         ContactController::class,
         'deleted',
@@ -70,7 +67,6 @@ Route::prefix('v1')->group(function () {
         'bulkDestroy',
     ])->middleware('auth:sanctum');
 
-    // Contact activity timeline
     Route::get('/contacts/{id}/activities', [
         ContactController::class,
         'activities',
@@ -81,13 +77,11 @@ Route::prefix('v1')->group(function () {
         'restore',
     ])->middleware('auth:sanctum');
 
-    Route::apiResource(
-        'contacts',
-        ContactController::class
-    )->middleware('auth:sanctum');
+    Route::apiResource('contacts', ContactController::class)
+        ->middleware('auth:sanctum');
 
 
-    // Companies routes
+    // Companies
     Route::get('/companies/deleted', [
         CompanyController::class,
         'deleted',
@@ -98,7 +92,6 @@ Route::prefix('v1')->group(function () {
         'bulkDestroy',
     ])->middleware('auth:sanctum');
 
-    // Company activity timeline
     Route::get('/companies/{id}/activities', [
         CompanyController::class,
         'activities',
@@ -109,13 +102,11 @@ Route::prefix('v1')->group(function () {
         'restore',
     ])->middleware('auth:sanctum');
 
-    Route::apiResource(
-        'companies',
-        CompanyController::class
-    )->middleware('auth:sanctum');
+    Route::apiResource('companies', CompanyController::class)
+        ->middleware('auth:sanctum');
 
 
-    // Deals routes
+    // Deals
     Route::get('/deals/deleted', [
         DealController::class,
         'deleted',
@@ -126,7 +117,6 @@ Route::prefix('v1')->group(function () {
         'bulkDestroy',
     ])->middleware('auth:sanctum');
 
-    // Deal activity timeline
     Route::get('/deals/{id}/activities', [
         DealController::class,
         'activities',
@@ -137,10 +127,8 @@ Route::prefix('v1')->group(function () {
         'restore',
     ])->middleware('auth:sanctum');
 
-    Route::apiResource(
-        'deals',
-        DealController::class
-    )->middleware('auth:sanctum');
+    Route::apiResource('deals', DealController::class)
+        ->middleware('auth:sanctum');
 
     Route::patch('/deals/{deal}/stage', [
         DealController::class,
@@ -148,14 +136,12 @@ Route::prefix('v1')->group(function () {
     ])->middleware('auth:sanctum');
 
 
-    // Deal Stages routes
-    Route::apiResource(
-        'deal-stages',
-        DealStageController::class
-    )->middleware('auth:sanctum');
+    // Deal Stages
+    Route::apiResource('deal-stages', DealStageController::class)
+        ->middleware('auth:sanctum');
 
 
-    // Tasks routes
+    // Tasks
     Route::get('/tasks/deleted', [
         TaskController::class,
         'deleted',
@@ -166,7 +152,6 @@ Route::prefix('v1')->group(function () {
         'bulkDestroy',
     ])->middleware('auth:sanctum');
 
-    // Task activity timeline
     Route::get('/tasks/{id}/activities', [
         TaskController::class,
         'activities',
@@ -177,10 +162,8 @@ Route::prefix('v1')->group(function () {
         'restore',
     ])->middleware('auth:sanctum');
 
-    Route::apiResource(
-        'tasks',
-        TaskController::class
-    )->middleware('auth:sanctum');
+    Route::apiResource('tasks', TaskController::class)
+        ->middleware('auth:sanctum');
 
     Route::patch('/tasks/{task}/complete', [
         TaskController::class,
@@ -188,7 +171,7 @@ Route::prefix('v1')->group(function () {
     ])->middleware('auth:sanctum');
 
 
-    // Activities routes
+    // Activities
     Route::get('/activities', [
         ActivityController::class,
         'index',
@@ -200,14 +183,14 @@ Route::prefix('v1')->group(function () {
     ])->middleware('auth:sanctum');
 
 
-    // Search route
+    // Search
     Route::get('/search', [
         SearchController::class,
         'search',
     ])->middleware('auth:sanctum');
 
 
-    // Reports routes
+    // Reports
     Route::get('/reports', [
         ReportController::class,
         'index',

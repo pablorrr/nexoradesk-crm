@@ -8,6 +8,7 @@ use App\Support\InstallationStatus;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Encryption\Encrypter;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
@@ -24,7 +25,7 @@ class InstallerController extends Controller
     public function index(InstallationRequirements $requirements): View
     {
         if (InstallationStatus::isInstalled()) {
-            abort(404);
+            return view('installer.installed');
         }
 
         $checks = $requirements->check();
@@ -125,7 +126,7 @@ class InstallerController extends Controller
     }
 
     /**
-     * Zapisuje konfigurację bazy danych i adres instalacji do .env.
+     * Zapisuje konfigurację aplikacji i bazy danych do .env.
      */
     public function saveDatabase(Request $request): RedirectResponse
     {
@@ -190,8 +191,8 @@ class InstallerController extends Controller
         );
 
         /*
-         * Sanctum wymaga domeny wraz z portem,
-         * jeśli aplikacja działa na niestandardowym porcie.
+         * Ustalanie domeny dla Sanctum.
+         * Uwzględnia niestandardowy port.
          */
         $statefulDomain = $request->getHost();
         $port = $request->getPort();
@@ -203,17 +204,53 @@ class InstallerController extends Controller
             $statefulDomain .= ':' . $port;
         }
 
+        /*
+         * Generowanie nowego, unikalnego klucza aplikacji.
+         * Używamy szyfru skonfigurowanego w Laravel.
+         */
+        try {
+            $cipher = config('app.cipher', 'AES-256-CBC');
+
+            $appKey = 'base64:' . base64_encode(
+                    Encrypter::generateKey($cipher)
+                );
+
+        } catch (\Throwable $exception) {
+            Log::error('CRM installer APP_KEY generation failed.', [
+                'exception' => $exception->getMessage(),
+            ]);
+
+            return redirect()
+                ->route('installer.database')
+                ->withErrors([
+                    'database' => 'Nie udało się wygenerować klucza bezpieczeństwa aplikacji.',
+                ]);
+        }
+
+        /*
+         * Konfiguracja produkcyjna CRM.
+         */
         $configuration = [
+            'APP_NAME' => 'CRM',
+            'APP_ENV' => 'production',
+            'APP_KEY' => $appKey,
+            'APP_DEBUG' => 'false',
+            'APP_URL' => $appUrl,
+
             'DB_CONNECTION' => 'mysql',
             'DB_HOST' => $databaseData['host'],
             'DB_PORT' => $databaseData['port'],
             'DB_DATABASE' => $databaseData['database'],
             'DB_USERNAME' => $databaseData['username'],
             'DB_PASSWORD' => $databaseData['password'] ?? '',
-            'APP_URL' => $appUrl,
+
             'SANCTUM_STATEFUL_DOMAINS' => $statefulDomain,
         ];
 
+        /*
+         * Aktualizacja istniejących zmiennych .env
+         * lub dopisanie ich, jeśli jeszcze nie istnieją.
+         */
         foreach ($configuration as $key => $value) {
             $value = '"' . addcslashes((string) $value, "\\\"") . '"';
 
@@ -243,6 +280,9 @@ class InstallerController extends Controller
             $envContent
         );
 
+        /*
+         * Zapis konfiguracji.
+         */
         if (file_put_contents($envPath, $envContent, LOCK_EX) === false) {
             return redirect()
                 ->route('installer.database')
@@ -251,6 +291,10 @@ class InstallerController extends Controller
                 ]);
         }
 
+        /*
+         * Usunięcie starej konfiguracji Laravel.
+         * Nowy APP_KEY zostanie załadowany przy kolejnym żądaniu.
+         */
         Artisan::call('config:clear');
 
         $request->session()->forget('installer.database');

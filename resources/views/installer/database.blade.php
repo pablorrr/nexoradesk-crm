@@ -153,95 +153,11 @@
     @endif
 
     @if (isset($connectionSuccess) && $connectionSuccess)
+
         <div class="message success">
             Połączenie z bazą danych zostało nawiązane pomyślnie.
         </div>
-    @elseif (isset($connectionError))
-        <div class="message error">
-            {{ $connectionError }}
-        </div>
-    @endif
 
-    <form method="POST" action="{{ route('installer.database.test') }}">
-        @csrf
-
-        <div class="form-group">
-            <label for="host">Host bazy danych</label>
-            <input
-                type="text"
-                id="host"
-                name="host"
-                value="{{ old('host', $connectionData['host'] ?? '127.0.0.1') }}"
-                required
-            >
-            @error('host')
-            <span class="validation-error">{{ $message }}</span>
-            @enderror
-        </div>
-
-        <div class="form-group">
-            <label for="port">Port</label>
-            <input
-                type="number"
-                id="port"
-                name="port"
-                value="{{ old('port', $connectionData['port'] ?? '3306') }}"
-                min="1"
-                max="65535"
-                required
-            >
-            @error('port')
-            <span class="validation-error">{{ $message }}</span>
-            @enderror
-        </div>
-
-        <div class="form-group">
-            <label for="database">Nazwa bazy danych</label>
-            <input
-                type="text"
-                id="database"
-                name="database"
-                value="{{ old('database', $connectionData['database'] ?? '') }}"
-                required
-            >
-            @error('database')
-            <span class="validation-error">{{ $message }}</span>
-            @enderror
-        </div>
-
-        <div class="form-group">
-            <label for="username">Użytkownik bazy danych</label>
-            <input
-                type="text"
-                id="username"
-                name="username"
-                value="{{ old('username', $connectionData['username'] ?? '') }}"
-                required
-            >
-            @error('username')
-            <span class="validation-error">{{ $message }}</span>
-            @enderror
-        </div>
-
-        <div class="form-group">
-            <label for="password">Hasło</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                autocomplete="new-password"
-            >
-            @error('password')
-            <span class="validation-error">{{ $message }}</span>
-            @enderror
-        </div>
-
-        <button class="button" type="submit">
-            Sprawdź połączenie
-        </button>
-    </form>
-
-    @if (isset($connectionSuccess) && $connectionSuccess)
         <form method="POST" action="{{ route('installer.database.save') }}">
             @csrf
 
@@ -249,6 +165,94 @@
                 Zapisz konfigurację i przejdź dalej
             </button>
         </form>
+
+    @else
+
+        @if (isset($connectionError))
+            <div class="message error">
+                {{ $connectionError }}
+            </div>
+        @endif
+
+        <form method="POST" action="{{ route('installer.database.test') }}">
+            @csrf
+
+            <div class="form-group">
+                <label for="host">Host bazy danych</label>
+                <input
+                    type="text"
+                    id="host"
+                    name="host"
+                    value="{{ old('host', $connectionData['host'] ?? '127.0.0.1') }}"
+                    required
+                >
+                @error('host')
+                <span class="validation-error">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="port">Port</label>
+                <input
+                    type="number"
+                    id="port"
+                    name="port"
+                    value="{{ old('port', $connectionData['port'] ?? '3306') }}"
+                    min="1"
+                    max="65535"
+                    required
+                >
+                @error('port')
+                <span class="validation-error">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="database">Nazwa bazy danych</label>
+                <input
+                    type="text"
+                    id="database"
+                    name="database"
+                    value="{{ old('database', $connectionData['database'] ?? '') }}"
+                    required
+                >
+                @error('database')
+                <span class="validation-error">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="username">Użytkownik bazy danych</label>
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    value="{{ old('username', $connectionData['username'] ?? '') }}"
+                    required
+                >
+                @error('username')
+                <span class="validation-error">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <div class="form-group">
+                <label for="password">Hasło</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    autocomplete="new-password"
+                >
+                @error('password')
+                <span class="validation-error">{{ $message }}</span>
+                @enderror
+            </div>
+
+            <button class="button" type="submit">
+                Sprawdź połączenie
+            </button>
+        </form>
+
     @endif
 
     <a href="{{ route('installer.index') }}" class="button button-secondary">

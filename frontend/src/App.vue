@@ -11,6 +11,7 @@
 
         <router-view />
     </div>
+    <!-- todo: tlumaczyc wszytsko na angielski -->
 </template>
 
 <script setup>
