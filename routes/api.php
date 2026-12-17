@@ -12,18 +12,15 @@ use App\Http\Controllers\Api\V1\ActivityController;
 use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\ReportController;
 use App\Http\Controllers\Api\V1\UninstallController;
+use App\Http\Controllers\Api\V1\UserController;
 
 // API Version 1
 Route::prefix('v1')->group(function () {
-
-
 
     Route::post('/login', [
         AuthController::class,
         'login',
     ]);
-
-
 
     Route::post('/login/token', [
         AuthController::class,
@@ -38,6 +35,18 @@ Route::prefix('v1')->group(function () {
     Route::get('/user', [
         AuthController::class,
         'user',
+    ])->middleware('auth:sanctum');
+
+
+    // User Management
+    Route::post('/users/managers', [
+        UserController::class,
+        'storeManager',
+    ])->middleware('auth:sanctum');
+
+    Route::post('/users/employees', [
+        UserController::class,
+        'storeEmployee',
     ])->middleware('auth:sanctum');
 
 

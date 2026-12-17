@@ -12,6 +12,7 @@
             <!-- todo: wwwerrsji na produkcje usun plik env.copy -->
             <!-- todo: koniecznosc testowania na online produkcji-->
             <!-- todo: przygotowqanie dokumentacji do aplikacji readme-->
+            <!-- todo: mozliwosc widzenia nowych userow przezz managerofw orazadmina glowngo-->
             <!-- todo: koniecznosc reorganizacji struktury folderow zmany sciezek na produkcji produkcji-->
             <!-- todo: -usuniecie w wersjii produkcyjnej unit testow
             debug true w env  env.copy ,insttaaltion.lock, oraz seederow -->
@@ -416,7 +417,6 @@
             <!-- Premium Banner -->
             <section class="mt-10 animate-fade-up">
                 <div class="relative overflow-hidden rounded-2xl bg-slate-900 p-6 shadow-sm sm:p-8">
-                    <!-- Decorative elements -->
                     <div class="pointer-events-none absolute -right-12 -top-20 h-64 w-64 rounded-full border border-white/10"></div>
                     <div class="pointer-events-none absolute -right-2 -top-10 h-44 w-44 rounded-full border border-white/10"></div>
                     <div class="pointer-events-none absolute -bottom-24 right-24 h-48 w-48 rounded-full bg-indigo-500/20 blur-3xl"></div>
@@ -511,7 +511,7 @@
                 </div>
 
                 <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
-                    <form class="space-y-5" @submit.prevent>
+                    <form class="space-y-5" @submit.prevent="submitManager">
                         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                             <div>
                                 <label for="manager-first-name" class="mb-2 block text-sm font-medium text-slate-700">
@@ -519,12 +519,17 @@
                                 </label>
                                 <input
                                     id="manager-first-name"
+                                    v-model="managerForm.first_name"
                                     type="text"
                                     name="first_name"
                                     autocomplete="given-name"
                                     placeholder="Enter first name"
-                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                    :class="managerValidation.fieldClass('first_name', 'block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10')"
+                                    @input="managerValidation.clearFieldError('first_name')"
                                 />
+                                <p v-if="managerValidation.fieldError('first_name')" class="mt-1 text-xs text-red-600">
+                                    {{ managerValidation.fieldError('first_name') }}
+                                </p>
                             </div>
 
                             <div>
@@ -533,12 +538,17 @@
                                 </label>
                                 <input
                                     id="manager-last-name"
+                                    v-model="managerForm.last_name"
                                     type="text"
                                     name="last_name"
                                     autocomplete="family-name"
                                     placeholder="Enter last name"
-                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                    :class="managerValidation.fieldClass('last_name', 'block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10')"
+                                    @input="managerValidation.clearFieldError('last_name')"
                                 />
+                                <p v-if="managerValidation.fieldError('last_name')" class="mt-1 text-xs text-red-600">
+                                    {{ managerValidation.fieldError('last_name') }}
+                                </p>
                             </div>
 
                             <div class="sm:col-span-2">
@@ -547,12 +557,17 @@
                                 </label>
                                 <input
                                     id="manager-email"
+                                    v-model="managerForm.email"
                                     type="email"
                                     name="email"
                                     autocomplete="email"
                                     placeholder="manager@example.com"
-                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                    :class="managerValidation.fieldClass('email', 'block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10')"
+                                    @input="managerValidation.clearFieldError('email')"
                                 />
+                                <p v-if="managerValidation.fieldError('email')" class="mt-1 text-xs text-red-600">
+                                    {{ managerValidation.fieldError('email') }}
+                                </p>
                             </div>
 
                             <div>
@@ -561,12 +576,17 @@
                                 </label>
                                 <input
                                     id="manager-password"
+                                    v-model="managerForm.password"
                                     type="password"
                                     name="password"
                                     autocomplete="new-password"
                                     placeholder="Create a password"
-                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                    :class="managerValidation.fieldClass('password', 'block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10')"
+                                    @input="managerValidation.clearFieldError('password')"
                                 />
+                                <p v-if="managerValidation.fieldError('password')" class="mt-1 text-xs text-red-600">
+                                    {{ managerValidation.fieldError('password') }}
+                                </p>
                             </div>
 
                             <div>
@@ -575,6 +595,7 @@
                                 </label>
                                 <input
                                     id="manager-password-confirmation"
+                                    v-model="managerForm.password_confirmation"
                                     type="password"
                                     name="password_confirmation"
                                     autocomplete="new-password"
@@ -584,17 +605,22 @@
                             </div>
                         </div>
 
+                        <p v-if="managerValidation.generalError.value" class="text-sm text-red-600">
+                            {{ managerValidation.generalError.value }}
+                        </p>
+
                         <div class="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
                             <p class="text-xs leading-5 text-slate-500">
                                 The account will be created with the Manager role.
                             </p>
 
                             <button
-                                type="button"
-                                disabled
-                                class="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white opacity-70 shadow-sm"
+                                type="submit"
+                                :disabled="managerLoading"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
                             >
                                 <svg
+                                    v-if="!managerLoading"
                                     class="h-4 w-4"
                                     viewBox="0 0 24 24"
                                     fill="none"
@@ -604,7 +630,9 @@
                                 >
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
                                 </svg>
-                                Create Manager
+                                <span v-else class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
+
+                                {{ managerLoading ? 'Creating...' : 'Create Manager' }}
                             </button>
                         </div>
                     </form>
@@ -645,7 +673,7 @@
                 </div>
 
                 <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
-                    <form class="space-y-5" @submit.prevent>
+                    <form class="space-y-5" @submit.prevent="submitEmployee">
                         <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
                             <div>
                                 <label for="employee-first-name" class="mb-2 block text-sm font-medium text-slate-700">
@@ -653,12 +681,17 @@
                                 </label>
                                 <input
                                     id="employee-first-name"
+                                    v-model="employeeForm.first_name"
                                     type="text"
                                     name="first_name"
                                     autocomplete="given-name"
                                     placeholder="Enter first name"
-                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                                    :class="employeeValidation.fieldClass('first_name', 'block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10')"
+                                    @input="employeeValidation.clearFieldError('first_name')"
                                 />
+                                <p v-if="employeeValidation.fieldError('first_name')" class="mt-1 text-xs text-red-600">
+                                    {{ employeeValidation.fieldError('first_name') }}
+                                </p>
                             </div>
 
                             <div>
@@ -667,12 +700,17 @@
                                 </label>
                                 <input
                                     id="employee-last-name"
+                                    v-model="employeeForm.last_name"
                                     type="text"
                                     name="last_name"
                                     autocomplete="family-name"
                                     placeholder="Enter last name"
-                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                                    :class="employeeValidation.fieldClass('last_name', 'block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10')"
+                                    @input="employeeValidation.clearFieldError('last_name')"
                                 />
+                                <p v-if="employeeValidation.fieldError('last_name')" class="mt-1 text-xs text-red-600">
+                                    {{ employeeValidation.fieldError('last_name') }}
+                                </p>
                             </div>
 
                             <div class="sm:col-span-2">
@@ -681,12 +719,17 @@
                                 </label>
                                 <input
                                     id="employee-email"
+                                    v-model="employeeForm.email"
                                     type="email"
                                     name="email"
                                     autocomplete="email"
                                     placeholder="employee@example.com"
-                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                                    :class="employeeValidation.fieldClass('email', 'block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10')"
+                                    @input="employeeValidation.clearFieldError('email')"
                                 />
+                                <p v-if="employeeValidation.fieldError('email')" class="mt-1 text-xs text-red-600">
+                                    {{ employeeValidation.fieldError('email') }}
+                                </p>
                             </div>
 
                             <div>
@@ -695,12 +738,17 @@
                                 </label>
                                 <input
                                     id="employee-password"
+                                    v-model="employeeForm.password"
                                     type="password"
                                     name="password"
                                     autocomplete="new-password"
                                     placeholder="Create a password"
-                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                                    :class="employeeValidation.fieldClass('password', 'block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10')"
+                                    @input="employeeValidation.clearFieldError('password')"
                                 />
+                                <p v-if="employeeValidation.fieldError('password')" class="mt-1 text-xs text-red-600">
+                                    {{ employeeValidation.fieldError('password') }}
+                                </p>
                             </div>
 
                             <div>
@@ -709,6 +757,7 @@
                                 </label>
                                 <input
                                     id="employee-password-confirmation"
+                                    v-model="employeeForm.password_confirmation"
                                     type="password"
                                     name="password_confirmation"
                                     autocomplete="new-password"
@@ -718,17 +767,22 @@
                             </div>
                         </div>
 
+                        <p v-if="employeeValidation.generalError.value" class="text-sm text-red-600">
+                            {{ employeeValidation.generalError.value }}
+                        </p>
+
                         <div class="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
                             <p class="text-xs leading-5 text-slate-500">
                                 The account will be created with the Employee role and assigned to your team.
                             </p>
 
                             <button
-                                type="button"
-                                disabled
-                                class="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white opacity-70 shadow-sm"
+                                type="submit"
+                                :disabled="employeeLoading"
+                                class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-70"
                             >
                                 <svg
+                                    v-if="!employeeLoading"
                                     class="h-4 w-4"
                                     viewBox="0 0 24 24"
                                     fill="none"
@@ -738,7 +792,9 @@
                                 >
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
                                 </svg>
-                                Create Employee
+                                <span v-else class="h-4 w-4 animate-spin rounded-full border-2 border-white/30 border-t-white"></span>
+
+                                {{ employeeLoading ? 'Creating...' : 'Create Employee' }}
                             </button>
                         </div>
                     </form>
@@ -799,13 +855,40 @@ import { useCompaniesStore } from '../stores/companies';
 import { useDealsStore } from '../stores/deals';
 import { useTasksStore } from '../stores/tasks';
 import { useAuthStore } from '../stores/auth';
+import { useToastStore } from '../stores/toast';
+
+import usersApi from '../api/users';
+import { useFormValidation } from '../composables/useFormValidation';
 
 const authStore = useAuthStore();
+const toast = useToastStore();
 
 const contactsStore = useContactsStore();
 const companiesStore = useCompaniesStore();
 const dealsStore = useDealsStore();
 const tasksStore = useTasksStore();
+
+const managerForm = ref({
+    first_name: '',
+    last_name: '',
+    email: '',
+    password: '',
+    password_confirmation: '',
+});
+
+const employeeForm = ref({
+    first_name: '',
+    last_name: '',
+    email: '',
+    password: '',
+    password_confirmation: '',
+});
+
+const managerValidation = useFormValidation();
+const employeeValidation = useFormValidation();
+
+const managerLoading = ref(false);
+const employeeLoading = ref(false);
 
 const stats = ref({
     contacts: 0,
@@ -882,6 +965,72 @@ const dealStatusSegments = computed(() => {
         return segment;
     });
 });
+
+async function submitManager() {
+    if (managerLoading.value) {
+        return;
+    }
+
+    managerValidation.clearErrors();
+    managerLoading.value = true;
+
+    try {
+        const response = await usersApi.storeManager(managerForm.value);
+
+        managerForm.value = {
+            first_name: '',
+            last_name: '',
+            email: '',
+            password: '',
+            password_confirmation: '',
+        };
+
+        toast.success(
+            response.data.message || 'Manager account created successfully.',
+        );
+    } catch (error) {
+        const isValidationError = managerValidation.handleValidationError(error);
+
+        if (!isValidationError) {
+            toast.error(managerValidation.generalError.value);
+        }
+    } finally {
+        managerLoading.value = false;
+    }
+}
+
+async function submitEmployee() {
+    if (employeeLoading.value) {
+        return;
+    }
+
+    employeeValidation.clearErrors();
+    employeeLoading.value = true;
+
+    try {
+        const response = await usersApi.storeEmployee(employeeForm.value);
+
+        employeeForm.value = {
+            first_name: '',
+            last_name: '',
+            email: '',
+            password: '',
+            password_confirmation: '',
+        };
+
+        toast.success(
+            response.data.message || 'Employee account created successfully.',
+        );
+    } catch (error) {
+        const isValidationError = employeeValidation.handleValidationError(error);
+
+        if (!isValidationError) {
+            toast.error(employeeValidation.generalError.value);
+        }
+    } finally {
+        employeeLoading.value = false;
+    }
+}
 
 onMounted(async () => {
     try {
