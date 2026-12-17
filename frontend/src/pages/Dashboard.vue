@@ -477,6 +477,274 @@
                 </div>
             </section>
 
+            <!-- Create Manager - Admin Only -->
+            <section
+                v-if="authStore.user?.role === 'admin'"
+                class="mt-10 animate-fade-up"
+            >
+                <div class="mb-5 flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
+                        <svg
+                            class="h-5 w-5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            aria-hidden="true"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-3v6m-3-3h6"
+                            />
+                        </svg>
+                    </div>
+
+                    <div>
+                        <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                            Create New Manager
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500">
+                            Add a manager account to your CRM.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+                    <form class="space-y-5" @submit.prevent>
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="manager-first-name" class="mb-2 block text-sm font-medium text-slate-700">
+                                    First Name
+                                </label>
+                                <input
+                                    id="manager-first-name"
+                                    type="text"
+                                    name="first_name"
+                                    autocomplete="given-name"
+                                    placeholder="Enter first name"
+                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                />
+                            </div>
+
+                            <div>
+                                <label for="manager-last-name" class="mb-2 block text-sm font-medium text-slate-700">
+                                    Last Name
+                                </label>
+                                <input
+                                    id="manager-last-name"
+                                    type="text"
+                                    name="last_name"
+                                    autocomplete="family-name"
+                                    placeholder="Enter last name"
+                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                />
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label for="manager-email" class="mb-2 block text-sm font-medium text-slate-700">
+                                    Email Address
+                                </label>
+                                <input
+                                    id="manager-email"
+                                    type="email"
+                                    name="email"
+                                    autocomplete="email"
+                                    placeholder="manager@example.com"
+                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                />
+                            </div>
+
+                            <div>
+                                <label for="manager-password" class="mb-2 block text-sm font-medium text-slate-700">
+                                    Password
+                                </label>
+                                <input
+                                    id="manager-password"
+                                    type="password"
+                                    name="password"
+                                    autocomplete="new-password"
+                                    placeholder="Create a password"
+                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                />
+                            </div>
+
+                            <div>
+                                <label for="manager-password-confirmation" class="mb-2 block text-sm font-medium text-slate-700">
+                                    Confirm Password
+                                </label>
+                                <input
+                                    id="manager-password-confirmation"
+                                    type="password"
+                                    name="password_confirmation"
+                                    autocomplete="new-password"
+                                    placeholder="Confirm the password"
+                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                            <p class="text-xs leading-5 text-slate-500">
+                                The account will be created with the Manager role.
+                            </p>
+
+                            <button
+                                type="button"
+                                disabled
+                                class="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white opacity-70 shadow-sm"
+                            >
+                                <svg
+                                    class="h-4 w-4"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    aria-hidden="true"
+                                >
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
+                                </svg>
+                                Create Manager
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Create Employee - Manager Only -->
+            <section
+                v-if="authStore.user?.role === 'manager'"
+                class="mt-10 animate-fade-up"
+            >
+                <div class="mb-5 flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
+                        <svg
+                            class="h-5 w-5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            aria-hidden="true"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-3v6m-3-3h6"
+                            />
+                        </svg>
+                    </div>
+
+                    <div>
+                        <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                            Create New Employee
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500">
+                            Add an employee account to your team.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm sm:p-6">
+                    <form class="space-y-5" @submit.prevent>
+                        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                            <div>
+                                <label for="employee-first-name" class="mb-2 block text-sm font-medium text-slate-700">
+                                    First Name
+                                </label>
+                                <input
+                                    id="employee-first-name"
+                                    type="text"
+                                    name="first_name"
+                                    autocomplete="given-name"
+                                    placeholder="Enter first name"
+                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                                />
+                            </div>
+
+                            <div>
+                                <label for="employee-last-name" class="mb-2 block text-sm font-medium text-slate-700">
+                                    Last Name
+                                </label>
+                                <input
+                                    id="employee-last-name"
+                                    type="text"
+                                    name="last_name"
+                                    autocomplete="family-name"
+                                    placeholder="Enter last name"
+                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                                />
+                            </div>
+
+                            <div class="sm:col-span-2">
+                                <label for="employee-email" class="mb-2 block text-sm font-medium text-slate-700">
+                                    Email Address
+                                </label>
+                                <input
+                                    id="employee-email"
+                                    type="email"
+                                    name="email"
+                                    autocomplete="email"
+                                    placeholder="employee@example.com"
+                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                                />
+                            </div>
+
+                            <div>
+                                <label for="employee-password" class="mb-2 block text-sm font-medium text-slate-700">
+                                    Password
+                                </label>
+                                <input
+                                    id="employee-password"
+                                    type="password"
+                                    name="password"
+                                    autocomplete="new-password"
+                                    placeholder="Create a password"
+                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                                />
+                            </div>
+
+                            <div>
+                                <label for="employee-password-confirmation" class="mb-2 block text-sm font-medium text-slate-700">
+                                    Confirm Password
+                                </label>
+                                <input
+                                    id="employee-password-confirmation"
+                                    type="password"
+                                    name="password_confirmation"
+                                    autocomplete="new-password"
+                                    placeholder="Confirm the password"
+                                    class="block w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+                            <p class="text-xs leading-5 text-slate-500">
+                                The account will be created with the Employee role and assigned to your team.
+                            </p>
+
+                            <button
+                                type="button"
+                                disabled
+                                class="inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white opacity-70 shadow-sm"
+                            >
+                                <svg
+                                    class="h-4 w-4"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2"
+                                    aria-hidden="true"
+                                >
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m-7-7h14" />
+                                </svg>
+                                Create Employee
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
             <!-- Recent Activity -->
             <section class="mt-10 animate-fade-up">
                 <div class="mb-5 flex items-center gap-3">

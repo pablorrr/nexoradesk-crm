@@ -214,18 +214,6 @@
 
                 <!-- Divider -->
                 <div class="my-7 border-t border-slate-100"></div>
-
-                <!-- Register -->
-                <p class="text-center text-sm text-slate-500">
-                    Don't have an account?
-
-                    <router-link
-                        to="/register"
-                        class="ml-1 font-semibold text-indigo-600 transition hover:text-indigo-800"
-                    >
-                        Create account
-                    </router-link>
-                </p>
             </div>
 
             <!-- Footer -->
