@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\LoginRequest;
-use App\Http\Requests\RegisterRequest;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,23 +15,6 @@ use Laravel\Sanctum\PersonalAccessToken;
 class AuthController extends Controller
 {
     // TODO: Przed publikacją wersji Free przeprowadzić research konkurencyjnych CRM.
-
-    /**
-     * Rejestracja użytkownika w aplikacji przeglądarkowej.
-     */
-    public function register(RegisterRequest $request): JsonResponse
-    {
-        $user = $this->createUser($request->validated());
-
-        Auth::login($user);
-        $request->session()->regenerate();
-
-        return response()->json([
-            'data' => [
-                'user' => $this->userData($user),
-            ],
-        ], 201);
-    }
 
     /**
      * Logowanie użytkownika w aplikacji przeglądarkowej.
@@ -57,23 +39,6 @@ class AuthController extends Controller
                 'user' => $this->userData(Auth::user()),
             ],
         ]);
-    }
-
-    /**
-     * Rejestracja użytkownika i wydanie tokenu Bearer.
-     */
-    public function registerToken(RegisterRequest $request): JsonResponse
-    {
-        $user = $this->createUser($request->validated());
-
-        $token = $user->createToken('api-token')->plainTextToken;
-
-        return response()->json([
-            'data' => [
-                'user' => $this->userData($user),
-                'token' => $token,
-            ],
-        ], 201);
     }
 
     /**
@@ -134,23 +99,6 @@ class AuthController extends Controller
                 'user' => $this->userData($request->user()),
             ],
         ]);
-    }
-
-    /**
-     * Utworzenie nowego użytkownika.
-     */
-    private function createUser(array $validated): User
-    {
-        $user = User::create([
-            'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-        ]);
-
-        $user->role = 'employee';
-        $user->save();
-
-        return $user;
     }
 
     /**

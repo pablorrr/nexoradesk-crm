@@ -8,11 +8,6 @@ const routes = [
         component: () => import('../pages/auth/Login.vue'),
     },
     {
-        path: '/register',
-        name: 'Register',
-        component: () => import('../pages/auth/Register.vue'),
-    },
-    {
         path: '/',
         name: 'Dashboard',
         component: () => import('../pages/Dashboard.vue'),
@@ -173,10 +168,7 @@ router.beforeEach((to) => {
         return '/login';
     }
 
-    if (
-        (to.name === 'Login' || to.name === 'Register') &&
-        authStore.isAuthenticated
-    ) {
+    if (to.name === 'Login' && authStore.isAuthenticated) {
         return '/';
     }
 
@@ -187,5 +179,7 @@ router.beforeEach((to) => {
 
     return true;
 });
+
 console.log('[ROUTER TEST]', router.resolve('/settings/uninstall'));
+
 export default router;

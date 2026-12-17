@@ -16,22 +16,14 @@ use App\Http\Controllers\Api\V1\UninstallController;
 // API Version 1
 Route::prefix('v1')->group(function () {
 
-    // Auth routes - Vue SPA
-    Route::post('/register', [
-        AuthController::class,
-        'register',
-    ]);
+
 
     Route::post('/login', [
         AuthController::class,
         'login',
     ]);
 
-    // Bearer Token
-    Route::post('/register/token', [
-        AuthController::class,
-        'registerToken',
-    ]);
+
 
     Route::post('/login/token', [
         AuthController::class,

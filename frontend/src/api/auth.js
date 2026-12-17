@@ -8,11 +8,6 @@ async function ensureCsrfCookie() {
 }
 
 export default {
-    async register(data) {
-        await ensureCsrfCookie();
-        return apiClient.post('/register', data);
-    },
-
     async login(data) {
         await ensureCsrfCookie();
         return apiClient.post('/login', data);
