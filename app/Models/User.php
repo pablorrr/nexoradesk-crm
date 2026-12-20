@@ -3,6 +3,7 @@
 namespace App\Models;
 
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
+
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -12,7 +13,9 @@ use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
-{//todo: dodac funkcje   ograniczen liczy userow do 3  tuz przed premiera
+{
+    // TODO: Dodać ograniczenie liczby użytkowników do 3 tuż przed premierą.
+
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasApiTokens;
 
@@ -76,6 +79,28 @@ class User extends Authenticatable
     public function employees(): HasMany
     {
         return $this->hasMany(User::class, 'manager_id');
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | User creation relationships
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Użytkownik, który utworzył to konto.
+     */
+    public function createdBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by_id');
+    }
+
+    /**
+     * Konta utworzone przez tego użytkownika.
+     */
+    public function createdUsers(): HasMany
+    {
+        return $this->hasMany(User::class, 'created_by_id');
     }
 
     /*

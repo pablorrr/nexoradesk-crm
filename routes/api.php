@@ -48,6 +48,21 @@ Route::prefix('v1')->group(function () {
         UserController::class,
         'storeEmployee',
     ])->middleware('auth:sanctum');
+    // User Management
+    Route::get('/users', [
+        UserController::class,
+        'index',
+    ])->middleware('auth:sanctum');
+
+    Route::post('/users/managers', [
+        UserController::class,
+        'storeManager',
+    ])->middleware('auth:sanctum');
+
+    Route::post('/users/employees', [
+        UserController::class,
+        'storeEmployee',
+    ])->middleware('auth:sanctum');
 
 
     // Uninstall CRM - tylko administrator

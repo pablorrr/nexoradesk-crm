@@ -801,6 +801,105 @@
                 </div>
             </section>
 
+            <!-- Recently Created Users -->
+            <section
+                v-if="['admin', 'manager'].includes(authStore.user?.role)"
+                class="mt-10 animate-fade-up"
+            >
+                <div class="mb-5 flex items-center gap-3">
+                    <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
+                        <svg
+                            class="h-5 w-5"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            aria-hidden="true"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm8-3v6m-3-3h6"
+                            />
+                        </svg>
+                    </div>
+
+                    <div>
+                        <h2 class="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                            Recently Created Users
+                        </h2>
+                        <p class="mt-1 text-sm text-slate-500">
+                            Accounts you have created.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="min-w-full divide-y divide-slate-100">
+                            <thead class="bg-slate-50">
+                                <tr>
+                                    <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                        Name
+                                    </th>
+                                    <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                        Email
+                                    </th>
+                                    <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                        Role
+                                    </th>
+                                    <th class="px-5 py-4 text-left text-xs font-semibold uppercase tracking-wider text-slate-500">
+                                        Created
+                                    </th>
+                                </tr>
+                            </thead>
+
+                            <tbody class="divide-y divide-slate-100">
+                                <tr v-if="usersLoading">
+                                    <td colspan="4" class="px-5 py-8 text-center text-sm text-slate-500">
+                                        Loading users...
+                                    </td>
+                                </tr>
+
+                                <tr v-else-if="recentUsers.length === 0">
+                                    <td colspan="4" class="px-5 py-8 text-center text-sm text-slate-500">
+                                        No users have been created yet.
+                                    </td>
+                                </tr>
+
+                                <template v-else>
+                                    <tr
+                                        v-for="user in recentUsers"
+                                        :key="user.id"
+                                        class="transition-colors hover:bg-slate-50/70"
+                                    >
+                                        <td class="whitespace-nowrap px-5 py-4 text-sm font-medium text-slate-900">
+                                            {{ user.name }}
+                                        </td>
+                                        <td class="whitespace-nowrap px-5 py-4 text-sm text-slate-600">
+                                            {{ user.email }}
+                                        </td>
+                                        <td class="whitespace-nowrap px-5 py-4">
+                                            <span
+                                                class="inline-flex rounded-full px-2.5 py-1 text-xs font-semibold"
+                                                :class="user.role === 'manager'
+                                                    ? 'bg-indigo-50 text-indigo-700'
+                                                    : 'bg-emerald-50 text-emerald-700'"
+                                            >
+                                                {{ formatUserRole(user.role) }}
+                                            </span>
+                                        </td>
+                                        <td class="whitespace-nowrap px-5 py-4 text-sm text-slate-500">
+                                            {{ formatUserDate(user.created_at) }}
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
             <!-- Recent Activity -->
             <section class="mt-10 animate-fade-up">
                 <div class="mb-5 flex items-center gap-3">
@@ -890,6 +989,9 @@ const employeeValidation = useFormValidation();
 const managerLoading = ref(false);
 const employeeLoading = ref(false);
 
+const recentUsers = ref([]);
+const usersLoading = ref(false);
+
 const stats = ref({
     contacts: 0,
     companies: 0,
@@ -966,6 +1068,59 @@ const dealStatusSegments = computed(() => {
     });
 });
 
+function formatUserRole(role) {
+    if (!role) {
+        return '';
+    }
+
+    return role.charAt(0).toUpperCase() + role.slice(1);
+}
+
+function formatUserDate(date) {
+    if (!date) {
+        return '—';
+    }
+
+    const parsedDate = new Date(date);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+        return '—';
+    }
+
+    return new Intl.DateTimeFormat('en-US', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+    }).format(parsedDate);
+}
+
+async function fetchRecentUsers() {
+    if (!['admin', 'manager'].includes(authStore.user?.role)) {
+        recentUsers.value = [];
+        return;
+    }
+
+    usersLoading.value = true;
+
+    try {
+        const response = await usersApi.index();
+        const payload = response.data;
+
+        if (Array.isArray(payload)) {
+            recentUsers.value = payload;
+        } else if (Array.isArray(payload?.users)) {
+            recentUsers.value = payload.users;
+        } else if (Array.isArray(payload?.data)) {
+            recentUsers.value = payload.data;
+        } else {
+            recentUsers.value = [];
+        }
+    } catch (error) {
+        console.error('Users loading error:', error);
+    } finally {
+        usersLoading.value = false;
+    }
+}
+
 async function submitManager() {
     if (managerLoading.value) {
         return;
@@ -984,6 +1139,8 @@ async function submitManager() {
             password: '',
             password_confirmation: '',
         };
+
+        await fetchRecentUsers();
 
         toast.success(
             response.data.message || 'Manager account created successfully.',
@@ -1018,6 +1175,8 @@ async function submitEmployee() {
             password_confirmation: '',
         };
 
+        await fetchRecentUsers();
+
         toast.success(
             response.data.message || 'Employee account created successfully.',
         );
@@ -1033,6 +1192,8 @@ async function submitEmployee() {
 }
 
 onMounted(async () => {
+    await fetchRecentUsers();
+
     try {
         await companiesStore.fetchCompanies();
         stats.value.companies = companiesStore.companies.length;
