@@ -16,11 +16,27 @@ Additional features are under development and will be verified in future release
 
 ## Screenshots
 
-Screenshots and application previews will be added here.
+### Dashboard
+
+![NexoraDesk CRM - Dashboard](crm-1.jpg)
+
+### Contacts
+
+![NexoraDesk CRM - Contacts](crm-2.jpg)
+
+### Companies
+
+![NexoraDesk CRM - Companies](crm-3.jpg)
+
+### CRM Interface
+
+![NexoraDesk CRM - Interface](crm-4.jpg)
 
 ## Demo
 
-An online demo will be available in the future.
+Explore the project demo:
+
+**[NexoraDesk CRM – Live Demo](https://pablorrr.github.io/nexoradesk-crm/)**
 
 ## Tech Stack
 
@@ -50,7 +66,7 @@ NexoraDesk CRM currently requires manual installation.
 Clone the repository:
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/nexoradesk-crm.git
+git clone https://github.com/pablorrr/nexoradesk-crm.git
 cd nexoradesk-crm
 ```
 
@@ -103,15 +119,13 @@ php artisan db:seed
 npm install
 ```
 
-If npm reports vulnerabilities and recommends running `npm audit fix`, execute the following command:
+If npm reports vulnerabilities and recommends running `npm audit fix`, execute:
 
 ```bash
 npm audit fix
 ```
 
-### 8. Build frontend assets
-
-For local development, start the Vite development server:
+### 8. Start the frontend development server
 
 ```bash
 npm run dev
